@@ -10,7 +10,7 @@ const vibes = Great_Vibes({ subsets:["latin"], weight:"400", variable:"--vibes" 
 export const metadata = {
   metadataBase: new URL("https://catala-portfolio.vercel.app"),
   title: "Orland Louise Catala | Computer Engineer",
-  description: "Louise Catala (Orland Louise Catala) — Computer Engineer in the Philippines. Explore projects in web development, embedded systems, IoT, networking, automation, CAD, and hardware engineering.",
+  description: "I’m Louise Catala, a Computer Engineer turning ideas into working systems—from web development and IoT to embedded devices, automation, CAD, and hardware.",
   verification: { google: "mz2cLT416HXSFDA4EB3qMNaqKzSpktFJgD59e9YW2Ys" },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
@@ -19,13 +19,13 @@ export const metadata = {
     url: "/",
     siteName: "Louise Catala",
     title: "Orland Louise Catala | Computer Engineer",
-    description: "Louise Catala (Orland Louise Catala) — Computer Engineer in the Philippines. Explore projects in web development, embedded systems, IoT, networking, automation, CAD, and hardware engineering.",
+    description: "I’m Louise Catala, a Computer Engineer turning ideas into working systems—from web development and IoT to embedded devices, automation, CAD, and hardware.",
     images: [{ url: "/images/2x2.png", width: 666, height: 692, alt: "Orland Louise Catala" }]
   },
   twitter: {
     card: "summary_large_image",
     title: "Orland Louise Catala | Computer Engineer",
-    description: "Louise Catala (Orland Louise Catala) — Computer Engineer in the Philippines. Explore projects in web development, embedded systems, IoT, networking, automation, CAD, and hardware engineering.",
+    description: "I’m Louise Catala, a Computer Engineer turning ideas into working systems—from web development and IoT to embedded devices, automation, CAD, and hardware.",
     images: ["/images/2x2.png"]
   },
   icons: {
