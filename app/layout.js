@@ -34,7 +34,7 @@ export const metadata = {
     apple: "/favicon.png"
   }
 }
-const init = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"system";document.documentElement.dataset.soundEnabled=localStorage.getItem("interface-sounds")==="false"?"false":"true"}catch(e){document.documentElement.dataset.theme="system";document.documentElement.dataset.soundEnabled="true"}`
+const init = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"system";document.documentElement.dataset.soundEnabled=localStorage.getItem("interface-sounds")==="true"?"true":"false"}catch(e){document.documentElement.dataset.theme="system";document.documentElement.dataset.soundEnabled="false"}`
 export default function RootLayout({ children }) {
   return (<html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${vibes.variable}`}><head><script dangerouslySetInnerHTML={{__html:init}} /></head><body>{children}<InterfaceSounds /></body></html>)
 }

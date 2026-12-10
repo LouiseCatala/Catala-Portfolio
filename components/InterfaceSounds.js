@@ -15,7 +15,7 @@ export default function InterfaceSounds() {
     Object.values(sounds).forEach(sound => { sound.preload = "auto" })
 
     const play = sound => {
-      if (document.documentElement.dataset.soundEnabled === "false") return
+      if (document.documentElement.dataset.soundEnabled !== "true") return
       sound.currentTime = 0
       sound.play().catch(error => {
         if (error.name !== "NotAllowedError") console.error("Could not play interface sound.", error)

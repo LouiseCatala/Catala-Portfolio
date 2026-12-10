@@ -74,7 +74,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [themeMode, setThemeMode] = useState("system")
-  const [soundEnabled, setSoundEnabled] = useState(true)
+  const [soundEnabled, setSoundEnabled] = useState(false)
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
   const [isThinking, setIsThinking] = useState(false)
@@ -97,7 +97,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       const saved = localStorage.getItem("theme")
       if (["system", "light", "dark"].includes(saved)) { setThemeMode(saved); themeModeRef.current = saved }
       const savedSound = localStorage.getItem("interface-sounds")
-      const enabled = savedSound !== "false"
+      const enabled = savedSound === "true"
       document.documentElement.dataset.soundEnabled = String(enabled)
       setSoundEnabled(enabled)
     } catch {}
