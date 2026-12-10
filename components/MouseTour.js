@@ -62,16 +62,14 @@ const steps = [
   },
   {
     selector: '.theme-control .theme-option[aria-label="Dark theme"]',
-    x: 115,
-    y: 598,
+    center: true,
     travelTime: 655,
     stopTime: 1060,
     text: "Switch between light and dark mode here.",
   },
   {
     selector: '.theme-control .theme-option[aria-label="Light theme"]',
-    x: 80,
-    y: 598,
+    center: true,
     travelTime: 475,
     stopTime: 300,
     keepBubbleOpen: true,
@@ -79,8 +77,7 @@ const steps = [
   },
   {
     selector: '.theme-control .theme-option[aria-label="System theme"]',
-    x: 46,
-    y: 598,
+    center: true,
     travelTime: 475,
     stopTime: 800,
     keepBubbleOpen: true,
@@ -184,15 +181,13 @@ export default function MouseTour() {
         pointedTarget = nextPointedTarget
       }
       const travelProgress = 1 - (1 - progress) ** 2
-      const loopProgress = isExit ? 0 : (Math.max(0, elapsed - travelDuration) / 3000) % 1
-      const loopSide = loopProgress * 4
-      const loopWidth = 2
-      const loopHeight = 0.8
-      const loopX = loopSide < 1 ? loopSide * loopWidth : loopSide < 2 ? loopWidth : loopSide < 3 ? (3 - loopSide) * loopWidth : 0
-      const loopY = loopSide < 1 ? 0 : loopSide < 2 ? (loopSide - 1) * loopHeight : loopSide < 3 ? loopHeight : (4 - loopSide) * loopHeight
+      const deltaX = goal.x - from.x
+      const deltaY = goal.y - from.y
+      const distance = Math.hypot(deltaX, deltaY)
+      const curve = Math.sin(progress * Math.PI) * Math.min(60, distance * 0.12)
       shown = {
-        x: from.x + (goal.x - from.x) * travelProgress + loopX,
-        y: from.y + (goal.y - from.y) * travelProgress + loopY,
+        x: from.x + deltaX * travelProgress - (distance ? deltaY / distance : 0) * curve,
+        y: from.y + deltaY * travelProgress + (distance ? deltaX / distance : 0) * curve,
       }
       if (cursor.current) {
         cursor.current.style.transform = `translate3d(${shown.x}px, ${shown.y}px, 0)`
