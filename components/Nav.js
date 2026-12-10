@@ -73,10 +73,12 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const [revealIndex, setRevealIndex] = useState(0)
   const [revealAnnouncement, setRevealAnnouncement] = useState("")
   const [caretLeft, setCaretLeft] = useState(0)
+  const [caretTop, setCaretTop] = useState(0)
   const canvas = useRef(null)
   const themeModeRef = useRef("system")
   const terminalPhaseRef = useRef("intro")
   const terminalMessageRef = useRef("Ask Anything")
+  const terminalMessageStartedAtRef = useRef(0)
 
   useEffect(() => {
     try {
@@ -96,6 +98,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setTerminalQuestion("")
     setSubmittedQuestion("")
     setCaretLeft(0)
+    setCaretTop(0)
     setRevealMessages([])
     setRevealIndex(0)
     setRevealAnnouncement("")
@@ -115,6 +118,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   useEffect(() => {
     if (!terminalOpen || terminalPhaseRef.current !== "reveal" || !revealMessages.length) return
     terminalMessageRef.current = revealMessages[revealIndex]
+    terminalMessageStartedAtRef.current = performance.now()
     setRevealAnnouncement(revealMessages[revealIndex])
   }, [terminalOpen, revealMessages, revealIndex])
 
@@ -162,7 +166,9 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       overlay.style.setProperty("--terminal-input-top", `${offsetY + (messageRow + messageLines.length + 1.5) * cellHeight}px`)
       overlay.style.setProperty("--terminal-input-font-size", `${fontSize}px`)
       overlay.style.setProperty("--terminal-input-letter-spacing", `${cellWidth - characterWidth}px`)
-      overlay.style.setProperty("--terminal-input-width", `${(text.length - 1) * cellWidth + characterWidth}px`)
+      overlay.style.setProperty("--terminal-input-line-offset", `${fontSize * .75}px`)
+      overlay.style.setProperty("--terminal-cell-width", `${cellWidth}px`)
+      overlay.style.setProperty("--terminal-cell-height", `${cellHeight}px`)
       start = performance.now()
     }
 
@@ -186,8 +192,10 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         return
       }
       if (terminalPhaseRef.current === "reveal") {
+        const transition = reducedMotion ? 1 : Math.min(1, Math.max(0, (now - terminalMessageStartedAtRef.current) / 280))
         context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
         context.fillStyle = foreground
+        context.globalAlpha = transition
         const maxCharacters = Math.max(8, columns - 2)
         const lines = []
         let line = ""
@@ -206,9 +214,10 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         if (line) lines.push(line)
         lines.slice(0, Math.max(1, rows - 4)).forEach((messageLine, row) => {
           [...messageLine].forEach((character, column) => {
-            if (character !== " ") context.fillText(character, (column + 1) * cellWidth + cellWidth / 2, offsetY + (row + 2) * cellHeight + cellHeight / 2)
+            if (character !== " ") context.fillText(character, (column + 1) * cellWidth + cellWidth / 2, offsetY + (row + 2) * cellHeight + cellHeight / 2 - (1 - transition) * 8)
           })
         })
+        context.globalAlpha = 1
         frame = requestAnimationFrame(draw)
         return
       }
@@ -252,12 +261,29 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setThemeMode(mode)
   }
 
-  const updateCaret = input => {
-    const context = document.createElement("canvas").getContext("2d")
+  const updateCaret = (input, followCaret = false, resize = true) => {
     const style = getComputedStyle(input)
     const prefix = input.value.slice(0, input.selectionStart)
-    context.font = style.font
-    setCaretLeft(Math.max(0, context.measureText(prefix).width + (parseFloat(style.letterSpacing) || 0) * Math.max(0, prefix.length - 1) - input.scrollLeft))
+    const cellWidth = parseFloat(getComputedStyle(input.parentElement.parentElement).getPropertyValue("--terminal-cell-width")) || 1
+    const columns = Math.max(1, Math.floor(input.clientWidth / cellWidth))
+    const segments = prefix.split("\n")
+    let row = 0
+    for (const segment of segments.slice(0, -1)) row += Math.max(1, Math.ceil(segment.length / columns))
+    const lastSegment = segments.at(-1) || ""
+    const usedRows = Math.max(1, Math.ceil(lastSegment.length / columns))
+    row += usedRows - 1
+    const column = lastSegment.length - (usedRows - 1) * columns
+    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2
+    if (resize) {
+      input.style.height = "auto"
+      const height = Math.min(input.scrollHeight, window.innerHeight * .75)
+      input.style.height = `${height}px`
+      input.style.overflowY = input.scrollHeight > height ? "auto" : "hidden"
+    }
+    const rawCaretTop = 8 + row * lineHeight + lineHeight / 2
+    if (followCaret && input.scrollHeight > input.clientHeight) input.scrollTop = Math.max(0, rawCaretTop - input.clientHeight + lineHeight / 2)
+    setCaretLeft(Math.max(0, column * cellWidth))
+    setCaretTop(Math.max(lineHeight / 2, rawCaretTop - input.scrollTop))
   }
 
   const startPrivacyReveal = async event => {
@@ -266,6 +292,8 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     const question = event.currentTarget.value.trim()
     const opening = ["hey there! before i answer your question...", "here's what your browser told us the moment you walked in"]
     terminalPhaseRef.current = "thinking"
+    terminalMessageRef.current = opening[0]
+    terminalMessageStartedAtRef.current = performance.now()
     setSubmittedQuestion(question)
     setIsThinking(true)
     setTerminalQuestion("")
@@ -311,13 +339,13 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         <h2 id="terminal-title" className="sr-only">Ask Anything</h2>
         <canvas className="terminal-canvas" ref={canvas} aria-hidden="true" />
         <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>{revealAnnouncement}</div>
-        {isThinking && <div className="terminal-thinking" role="status" aria-label="Thinking">
-          <div className="terminal-user-bubble">{submittedQuestion}</div>
+        {isThinking && <div className="terminal-thinking" role="status" aria-live="polite">
+          <div className="terminal-thinking-question">{submittedQuestion}</div>
           <div className="terminal-thinking-row"><span className="terminal-thinking-dots" aria-hidden="true"><i /><i /><i /><i /></span><span>thinking...</span></div>
         </div>}
         {inputVisible && <div className="terminal-input-wrap">
-          <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px` }}>|</span>
-          <input className="terminal-input" type="text" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" autoFocus value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onKeyDown={startPrivacyReveal} />
+          <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px`, top: `${caretTop}px` }}>|</span>
+          <textarea className="terminal-input" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" autoFocus rows={1} value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget, true) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onScroll={event => updateCaret(event.currentTarget, false, false)} onKeyDown={event => { if (event.key !== "Enter" || event.shiftKey) return; if (!event.currentTarget.value.trim()) { event.preventDefault(); return } startPrivacyReveal(event) }} />
         </div>}
         <button type="button" className="terminal-close" aria-label="Close terminal overlay" autoFocus onClick={() => setTerminalOpen(false)}>×</button>
       </div>}

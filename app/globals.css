@@ -50,16 +50,17 @@ body:has(> .nav) > main{margin-left:var(--nav-width)}
 .theme-option svg{width:18px;height:18px}
 .terminal-overlay{position:fixed;z-index:100;inset:0;overflow:hidden;background:var(--bg);color:var(--text);animation:terminal-enter .38s cubic-bezier(.2,.75,.25,1) both}
 .terminal-canvas{display:block;width:100%;height:100%;cursor:default}
-.terminal-input-wrap{position:absolute;z-index:2;left:var(--terminal-input-left);top:var(--terminal-input-top);transform:translateY(-50%);width:min(var(--terminal-input-width),calc(100% - var(--terminal-input-left) - 40px))}
-.terminal-input{width:100%;padding:8px 0 10px;border:0;border-radius:0;background:transparent;color:var(--text);font:700 var(--terminal-input-font-size) ui-monospace,Menlo,Consolas,"Courier New",monospace;letter-spacing:var(--terminal-input-letter-spacing);outline:none}
+.terminal-input-wrap{position:absolute;z-index:2;left:var(--terminal-input-left);top:calc(var(--terminal-input-top) - var(--terminal-input-line-offset));width:calc(100% - var(--terminal-input-left) - 40px)}
+.terminal-input{display:block;width:100%;min-height:calc(var(--terminal-cell-height) + 18px);max-height:75vh;padding:8px 0 10px;border:0;border-radius:0;background:transparent;color:var(--text);font:700 var(--terminal-input-font-size)/var(--terminal-cell-height) ui-monospace,Menlo,Consolas,"Courier New",monospace;letter-spacing:var(--terminal-input-letter-spacing);outline:none;resize:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;overflow:hidden}
 .terminal-input{caret-color:transparent}
 .terminal-caret{position:absolute;left:0;top:50%;transform:translateY(-50%);font:700 var(--terminal-input-font-size)/1 ui-monospace,Menlo,Consolas,"Courier New",monospace;pointer-events:none;animation:terminal-caret-blink 1s steps(2,start) infinite}
-.terminal-thinking{position:absolute;z-index:2;left:clamp(24px,5vw,64px);top:0;display:grid;gap:32px;max-width:min(720px,calc(100% - 48px));color:var(--muted);font-family:var(--inter),system-ui,sans-serif}
-.terminal-user-bubble{justify-self:start;margin-left:14px;max-width:min(100%,560px);padding:8px 18px 10px;background:var(--surface2);color:var(--text);border-radius:0 0 18px 18px;font-size:clamp(16px,2vw,22px);line-height:1.35;overflow-wrap:anywhere}
-.terminal-thinking-row{display:flex;align-items:center;gap:20px;font-size:clamp(24px,3vw,36px);line-height:1.2}
-.terminal-thinking-dots{display:grid;grid-template-columns:repeat(2,13px);gap:7px;flex:none}
-.terminal-thinking-dots i{width:13px;height:13px;border-radius:50%;background:currentColor;animation:terminal-thinking-pulse 1.1s ease-in-out infinite alternate}
-.terminal-thinking-dots i:nth-child(2){animation-delay:.18s}.terminal-thinking-dots i:nth-child(3){animation-delay:.36s}.terminal-thinking-dots i:nth-child(4){animation-delay:.54s}
+.terminal-thinking{position:absolute;z-index:2;left:var(--terminal-input-left);top:calc(var(--terminal-input-top) - var(--terminal-input-line-offset));width:min(720px,calc(100% - var(--terminal-input-left) - 40px));color:var(--text);font:var(--terminal-input-font-size)/var(--terminal-cell-height) var(--mono),ui-monospace,Menlo,Consolas,monospace}
+.terminal-thinking-question{font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere}
+.terminal-thinking-question::before{content:">";margin-right:.65em;color:var(--muted)}
+.terminal-thinking-row{display:flex;align-items:center;gap:14px;margin-top:24px;color:var(--muted);font-size:clamp(16px,1.6vw,20px);line-height:1.3}
+.terminal-thinking-dots{display:flex;align-items:center;gap:5px;flex:none}
+.terminal-thinking-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:terminal-thinking-pulse .8s ease-in-out infinite alternate}
+.terminal-thinking-dots i:nth-child(2){animation-delay:.16s}.terminal-thinking-dots i:nth-child(3){animation-delay:.32s}.terminal-thinking-dots i:nth-child(4){animation-delay:.48s}
 .terminal-close{position:absolute;z-index:2;top:24px;right:28px;font-size:34px;line-height:1;color:var(--text);opacity:.7}
 .terminal-close:hover{opacity:1}
 body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .tour-controls,body[data-terminal-open="true"] .tour-announcement{display:none!important}
