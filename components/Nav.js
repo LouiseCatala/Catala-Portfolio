@@ -301,7 +301,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
     event.preventDefault()
     const question = event.currentTarget.value.trim()
-    const opening = ["hey there! before i answer your question...", "here's what your browser told us the moment you walked in"]
+    const opening = ["hey there! before i answer your question...", "here's what your browser showed to me the moment you walked in"]
     terminalPhaseRef.current = "thinking"
     terminalMessageRef.current = opening[0]
     terminalMessageStartedAtRef.current = performance.now()
