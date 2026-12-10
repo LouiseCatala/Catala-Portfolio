@@ -39,15 +39,42 @@ function ContactIcon() {
   return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
 }
 
+function getPrivacyRevealMessages(locationInfo) {
+  const agent = navigator.userAgent
+  const platform = /Windows/i.test(agent) ? "Windows" : /Mac OS/i.test(agent) ? "macOS" : /Android/i.test(agent) ? "Android" : /iPhone|iPad|iPod/i.test(agent) ? "iOS" : /Linux/i.test(agent) ? "Linux" : "an unknown platform"
+  const timezone = locationInfo.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  let localTime = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+  try {
+    if (timezone) localTime = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date())
+  } catch {}
+  const messages = [
+    locationInfo.ip ? `your public ip address is ${locationInfo.ip}` : "your public ip address is unavailable in this preview",
+    locationInfo.city && locationInfo.country ? `you are currently in ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview",
+  ]
+  if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(`your approximate coordinates are around ${locationInfo.latitude}, ${locationInfo.longitude}`)
+  if (navigator.hardwareConcurrency) messages.push(`you are on a ${platform} device with ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and ${navigator.deviceMemory}gb of memory` : ""}`)
+  if (timezone) messages.push(`your timezone is ${timezone.toLowerCase()} and it is around ${localTime.toLowerCase()} where you are`)
+  messages.push("none of this needed your permission")
+  messages.push("your browser shares it with every website you open, automatically")
+  messages.push("as for your question")
+  messages.push("i don't want to waste tokens on that, search for it yourself :)")
+  return messages
+}
+
 export default function Nav({ items = nav, brandHref = "#top", contactHref = "/contact", compact = false }) {
   const [scrolled, setScrolled] = useState(false)
   const [themeMode, setThemeMode] = useState("system")
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
   const [terminalQuestion, setTerminalQuestion] = useState("")
+  const [revealMessages, setRevealMessages] = useState([])
+  const [revealIndex, setRevealIndex] = useState(0)
+  const [revealAnnouncement, setRevealAnnouncement] = useState("")
   const [caretLeft, setCaretLeft] = useState(0)
   const canvas = useRef(null)
   const themeModeRef = useRef("system")
+  const terminalPhaseRef = useRef("intro")
+  const terminalMessageRef = useRef("Ask Anything")
 
   useEffect(() => {
     try {
@@ -65,6 +92,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setInputVisible(false)
     setTerminalQuestion("")
     setCaretLeft(0)
+    setRevealMessages([])
+    setRevealIndex(0)
+    setRevealAnnouncement("")
+    terminalPhaseRef.current = "intro"
+    terminalMessageRef.current = "Ask Anything"
     const onKeyDown = event => event.key === "Escape" && setTerminalOpen(false)
     document.body.style.overflow = "hidden"
     document.body.dataset.terminalOpen = "true"
@@ -75,6 +107,18 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       delete document.body.dataset.terminalOpen
     }
   }, [terminalOpen])
+
+  useEffect(() => {
+    if (!terminalOpen || terminalPhaseRef.current !== "reveal" || !revealMessages.length) return
+    terminalMessageRef.current = revealMessages[revealIndex]
+    setRevealAnnouncement(revealMessages[revealIndex])
+  }, [terminalOpen, revealMessages, revealIndex])
+
+  useEffect(() => {
+    if (!terminalOpen || revealIndex >= revealMessages.length - 1) return
+    const timer = window.setTimeout(() => setRevealIndex(index => index + 1), 3500)
+    return () => window.clearTimeout(timer)
+  }, [terminalOpen, revealMessages, revealIndex])
 
   useEffect(() => {
     if (!terminalOpen || !canvas.current) return
@@ -109,7 +153,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       const characterWidth = context.measureText("A").width
       const overlay = surface.parentElement
       overlay.style.setProperty("--terminal-input-left", `${messageColumn * cellWidth + (cellWidth - characterWidth) / 2}px`)
-      overlay.style.setProperty("--terminal-input-top", `${offsetY + (messageRow + messageLines.length + .5) * cellHeight}px`)
+      overlay.style.setProperty("--terminal-input-top", `${offsetY + (messageRow + messageLines.length + 1.5) * cellHeight}px`)
       overlay.style.setProperty("--terminal-input-font-size", `${fontSize}px`)
       overlay.style.setProperty("--terminal-input-letter-spacing", `${cellWidth - characterWidth}px`)
       overlay.style.setProperty("--terminal-input-width", `${(text.length - 1) * cellWidth + characterWidth}px`)
@@ -131,6 +175,33 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       context.textAlign = "center"
       context.textBaseline = "middle"
       const fontSize = cellHeight * .75
+      if (terminalPhaseRef.current === "reveal") {
+        context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+        context.fillStyle = foreground
+        const maxCharacters = Math.max(8, columns - 2)
+        const lines = []
+        let line = ""
+        for (const word of terminalMessageRef.current.split(/\s+/)) {
+          if (word.length > maxCharacters) {
+            if (line) { lines.push(line); line = "" }
+            let part = word
+            while (part.length > maxCharacters) { lines.push(part.slice(0, maxCharacters)); part = part.slice(maxCharacters) }
+            line = part
+            continue
+          }
+          const nextLine = line ? `${line} ${word}` : word
+          if (nextLine.length > maxCharacters && line) { lines.push(line); line = word }
+          else line = nextLine
+        }
+        if (line) lines.push(line)
+        lines.slice(0, Math.max(1, rows - 4)).forEach((messageLine, row) => {
+          [...messageLine].forEach((character, column) => {
+            if (character !== " ") context.fillText(character, (column + 1) * cellWidth + cellWidth / 2, offsetY + (row + 2) * cellHeight + cellHeight / 2)
+          })
+        })
+        frame = requestAnimationFrame(draw)
+        return
+      }
       for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
         const i = row * columns + column
         const x = column * cellWidth + cellWidth / 2
@@ -179,6 +250,25 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setCaretLeft(Math.max(0, context.measureText(prefix).width + (parseFloat(style.letterSpacing) || 0) * Math.max(0, prefix.length - 1) - input.scrollLeft))
   }
 
+  const startPrivacyReveal = async event => {
+    if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
+    event.preventDefault()
+    const opening = ["before i answer", "here is what your browser already shared the moment you opened this site"]
+    terminalPhaseRef.current = "reveal"
+    terminalMessageRef.current = opening[0]
+    setRevealMessages(opening)
+    setRevealIndex(0)
+    setRevealAnnouncement(opening[0])
+    setTerminalQuestion("")
+    setInputVisible(false)
+    let locationInfo = {}
+    try {
+      const response = await fetch("/api/privacy-reveal", { cache: "no-store", headers: { Accept: "application/json" } })
+      if (response.ok) locationInfo = await response.json() || {}
+    } catch {}
+    setRevealMessages([...opening, ...getPrivacyRevealMessages(locationInfo)])
+  }
+
   return (
     <>
     <header className={`nav ${scrolled ? "scrolled" : ""} ${compact ? "nav-compact" : ""}`}>
@@ -202,9 +292,10 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       {terminalOpen && <div className="terminal-overlay" role="dialog" aria-modal="true" aria-labelledby="terminal-title">
         <h2 id="terminal-title" className="sr-only">Ask Anything</h2>
         <canvas className="terminal-canvas" ref={canvas} aria-hidden="true" />
+        <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>{revealAnnouncement}</div>
         {inputVisible && <div className="terminal-input-wrap">
           <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px` }}>|</span>
-          <input className="terminal-input" type="text" aria-label="Type an inquiry" autoComplete="off" autoFocus value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} />
+          <input className="terminal-input" type="text" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" autoFocus value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onKeyDown={startPrivacyReveal} />
         </div>}
         <button type="button" className="terminal-close" aria-label="Close terminal overlay" autoFocus onClick={() => setTerminalOpen(false)}>×</button>
       </div>}
