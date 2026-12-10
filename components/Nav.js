@@ -35,6 +35,15 @@ function ThemeIcon({ mode }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z" /></svg>
 }
 
+function VolumeIcon({ muted }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z" />
+    {muted
+      ? <path d="m16 9 5 6m0-6-5 6" />
+      : <><path className="sound-wave" d="M16 9a5 5 0 0 1 0 6" /><path className="sound-wave" d="M19.4 5.6a9 9 0 0 1 0 12.8" /></>}
+  </svg>
+}
+
 function ContactIcon() {
   return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
 }
@@ -65,6 +74,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [themeMode, setThemeMode] = useState("system")
+  const [soundEnabled, setSoundEnabled] = useState(true)
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
   const [isThinking, setIsThinking] = useState(false)
@@ -86,6 +96,10 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     try {
       const saved = localStorage.getItem("theme")
       if (["system", "light", "dark"].includes(saved)) { setThemeMode(saved); themeModeRef.current = saved }
+      const savedSound = localStorage.getItem("interface-sounds")
+      const enabled = savedSound !== "false"
+      document.documentElement.dataset.soundEnabled = String(enabled)
+      setSoundEnabled(enabled)
     } catch {}
     const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll()
@@ -278,6 +292,13 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setThemeMode(mode)
   }
 
+  const toggleSounds = () => {
+    const enabled = !soundEnabled
+    setSoundEnabled(enabled)
+    document.documentElement.dataset.soundEnabled = String(enabled)
+    try { localStorage.setItem("interface-sounds", String(enabled)) } catch {}
+  }
+
   const updateCaret = (input, followCaret = false, resize = true) => {
     const style = getComputedStyle(input)
     const prefix = input.value.slice(0, input.selectionStart)
@@ -351,8 +372,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         </nav>
         <div className="nav-right">
           <button type="button" className="sidebar-action terminal" onClick={() => { setMenuOpen(false); setTerminalOpen(true) }}><NavIcon label="Terminal" /><span>Terminal</span></button>
-          <div className="theme-control" role="group" aria-label="Color theme">
-            {["system", "light", "dark"].map(mode => <button key={mode} type="button" className={`theme-option ${themeMode === mode ? "is-selected" : ""}`} aria-label={`${mode[0].toUpperCase()}${mode.slice(1)} theme`} aria-pressed={themeMode === mode} title={`${mode[0].toUpperCase()}${mode.slice(1)}`} onClick={() => chooseTheme(mode)}><ThemeIcon mode={mode} /></button>)}
+          <div className="nav-preferences">
+            <div className="theme-control" role="group" aria-label="Color theme">
+              {["system", "light", "dark"].map(mode => <button key={mode} type="button" className={`theme-option ${themeMode === mode ? "is-selected" : ""}`} aria-label={`${mode[0].toUpperCase()}${mode.slice(1)} theme`} aria-pressed={themeMode === mode} title={`${mode[0].toUpperCase()}${mode.slice(1)}`} onClick={() => chooseTheme(mode)}><ThemeIcon mode={mode} /></button>)}
+            </div>
+            <button type="button" className={`theme-option sound-toggle ${soundEnabled ? "is-selected" : ""}`} aria-label={soundEnabled ? "Turn interface sounds off" : "Turn interface sounds on"} aria-pressed={soundEnabled} title={soundEnabled ? "Turn interface sounds off" : "Turn interface sounds on"} onClick={toggleSounds}><VolumeIcon muted={!soundEnabled} /></button>
           </div>
           <div className="nav-divider" aria-hidden="true" />
           <a href={contactHref} className="sidebar-action hire" onClick={() => setMenuOpen(false)}><ContactIcon /><span>Hire Me</span></a>
