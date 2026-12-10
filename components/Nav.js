@@ -48,16 +48,16 @@ function getPrivacyRevealMessages(locationInfo) {
     if (timezone) localTime = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date())
   } catch {}
   const messages = [
-    locationInfo.ip ? `your public ip address is ${locationInfo.ip}` : "your public ip address is unavailable in this preview",
-    locationInfo.city && locationInfo.country ? `you are currently in ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview",
+    locationInfo.ip ? `your public ip: ${locationInfo.ip}` : "your public ip is unavailable in this preview",
+    locationInfo.city && locationInfo.country ? `looks like you're browsing from around ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview",
   ]
-  if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(`your approximate coordinates are around ${locationInfo.latitude}, ${locationInfo.longitude}`)
-  if (navigator.hardwareConcurrency) messages.push(`you are on a ${platform} device with ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and ${navigator.deviceMemory}gb of memory` : ""}`)
-  if (timezone) messages.push(`your timezone is ${timezone.toLowerCase()} and it is around ${localTime.toLowerCase()} where you are`)
-  messages.push("none of this needed your permission")
-  messages.push("your browser shares it with every website you open, automatically")
-  messages.push("as for your question")
-  messages.push("i don't want to waste tokens on that, search for it yourself :)")
+  if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(`your approximate coordinates: ${locationInfo.latitude}, ${locationInfo.longitude}`)
+  if (navigator.hardwareConcurrency) messages.push(`your ${platform} device has ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and about ${navigator.deviceMemory}gb of memory` : "; a memory estimate isn't available"}`)
+  if (timezone) messages.push(`your timezone is ${timezone.toLowerCase()}, and it's about ${localTime.toLowerCase()} there right now`)
+  messages.push("surprised? i didn't have to ask permission for any of this")
+  messages.push("your browser shares these details with every website you visit")
+  messages.push("about your question")
+  messages.push("we'll let you search that one yourself :)")
   return messages
 }
 
@@ -116,7 +116,9 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
 
   useEffect(() => {
     if (!terminalOpen || revealIndex >= revealMessages.length - 1) return
-    const timer = window.setTimeout(() => setRevealIndex(index => index + 1), 3500)
+    const words = (revealMessages[revealIndex] || "").trim().split(/\s+/).filter(Boolean).length
+    const readingTime = Math.max(4000, 1200 + words * 300)
+    const timer = window.setTimeout(() => setRevealIndex(index => index + 1), readingTime)
     return () => window.clearTimeout(timer)
   }, [terminalOpen, revealMessages, revealIndex])
 
@@ -175,6 +177,20 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       context.textAlign = "center"
       context.textBaseline = "middle"
       const fontSize = cellHeight * .75
+      if (terminalPhaseRef.current === "thinking") {
+        if (now - last > 70) {
+          last = now
+          for (let k = 0; k < bits.length * .07; k++) { const i = Math.random() * bits.length | 0; bits[i] ^= 1 }
+        }
+        context.font = `${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+        context.fillStyle = foreground
+        for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+          const i = row * columns + column
+          context.fillText(String(bits[i]), column * cellWidth + cellWidth / 2, offsetY + row * cellHeight + cellHeight / 2)
+        }
+        frame = requestAnimationFrame(draw)
+        return
+      }
       if (terminalPhaseRef.current === "reveal") {
         context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
         context.fillStyle = foreground
@@ -253,19 +269,24 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const startPrivacyReveal = async event => {
     if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
     event.preventDefault()
-    const opening = ["before i answer", "here is what your browser already shared the moment you opened this site"]
-    terminalPhaseRef.current = "reveal"
-    terminalMessageRef.current = opening[0]
-    setRevealMessages(opening)
-    setRevealIndex(0)
-    setRevealAnnouncement(opening[0])
+    const opening = ["hey there! before i answer your question...", "here's what your browser told us the moment you walked in"]
+    terminalPhaseRef.current = "thinking"
+    setRevealAnnouncement("Thinking")
     setTerminalQuestion("")
     setInputVisible(false)
     let locationInfo = {}
-    try {
-      const response = await fetch("/api/privacy-reveal", { cache: "no-store", headers: { Accept: "application/json" } })
-      if (response.ok) locationInfo = await response.json() || {}
-    } catch {}
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 6000)
+    const locationPromise = fetch("/api/privacy-reveal", { cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal })
+      .then(response => response.ok ? response.json() : {})
+      .catch(() => ({}))
+      .finally(() => window.clearTimeout(timeout))
+    const [info] = await Promise.all([locationPromise, new Promise(resolve => window.setTimeout(resolve, 1700))])
+    locationInfo = info || {}
+    terminalPhaseRef.current = "reveal"
+    terminalMessageRef.current = opening[0]
+    setRevealIndex(0)
+    setRevealAnnouncement(opening[0])
     setRevealMessages([...opening, ...getPrivacyRevealMessages(locationInfo)])
   }
 
