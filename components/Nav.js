@@ -63,6 +63,7 @@ function getPrivacyRevealMessages(locationInfo) {
 
 export default function Nav({ items = nav, brandHref = "#top", contactHref = "/contact", compact = false }) {
   const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [themeMode, setThemeMode] = useState("system")
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
@@ -116,6 +117,13 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   }, [terminalOpen])
 
   useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = event => event.key === "Escape" && setMenuOpen(false)
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [menuOpen])
+
+  useEffect(() => {
     if (!terminalOpen || terminalPhaseRef.current !== "reveal" || !revealMessages.length) return
     terminalMessageRef.current = revealMessages[revealIndex]
     terminalMessageStartedAtRef.current = performance.now()
@@ -145,7 +153,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       surface.width = width * scale
       surface.height = height * scale
       context.setTransform(scale, 0, 0, scale, 0, 0)
-      cellWidth = width < 700 ? Math.floor(width / 15) : Math.floor(width / 30)
+      cellWidth = width < 700 ? Math.floor(width / 17) : Math.floor(width / 30)
       cellHeight = cellWidth * 1.4
       columns = Math.ceil(width / cellWidth)
       rows = Math.ceil(height / cellHeight)
@@ -317,21 +325,24 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
 
   return (
     <>
-    <header className={`nav ${scrolled ? "scrolled" : ""} ${compact ? "nav-compact" : ""}`}>
+    <header className={`nav ${scrolled ? "scrolled" : ""} ${compact ? "nav-compact" : ""} ${menuOpen ? "menu-open" : ""}`}>
       <div className="nav-row">
-        <a href={brandHref} className="brand" aria-label="Louise Catala home">
+        <a href={brandHref} className="brand" aria-label="Louise Catala home" onClick={() => setMenuOpen(false)}>
           <span className="logo" aria-hidden="true">O</span><span className="brand-name">LOUISE</span>
         </a>
-        <nav className="links" aria-label="Primary">
-          {items.map(([label, href]) => <a key={href} href={href}><NavIcon label={label} /><span className="nav-label">{label}</span></a>)}
+        <button type="button" className="mobile-menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(open => !open)}>
+          <span /><span /><span />
+        </button>
+        <nav id="primary-navigation" className="links" aria-label="Primary">
+          {items.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><NavIcon label={label} /><span className="nav-label">{label}</span></a>)}
         </nav>
         <div className="nav-right">
-          <button type="button" className="sidebar-action terminal" onClick={() => setTerminalOpen(true)}><NavIcon label="Terminal" /><span>Terminal</span></button>
+          <button type="button" className="sidebar-action terminal" onClick={() => { setMenuOpen(false); setTerminalOpen(true) }}><NavIcon label="Terminal" /><span>Terminal</span></button>
           <div className="theme-control" role="group" aria-label="Color theme">
             {["system", "light", "dark"].map(mode => <button key={mode} type="button" className={`theme-option ${themeMode === mode ? "is-selected" : ""}`} aria-label={`${mode[0].toUpperCase()}${mode.slice(1)} theme`} aria-pressed={themeMode === mode} title={`${mode[0].toUpperCase()}${mode.slice(1)}`} onClick={() => chooseTheme(mode)}><ThemeIcon mode={mode} /></button>)}
           </div>
           <div className="nav-divider" aria-hidden="true" />
-          <a href={contactHref} className="sidebar-action hire"><ContactIcon /><span>Hire Me</span></a>
+          <a href={contactHref} className="sidebar-action hire" onClick={() => setMenuOpen(false)}><ContactIcon /><span>Hire Me</span></a>
         </div>
       </div>
     </header>
