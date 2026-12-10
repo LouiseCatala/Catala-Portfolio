@@ -1,4 +1,5 @@
 import { Inter, JetBrains_Mono, Great_Vibes } from "next/font/google"
+import InterfaceSounds from "@/components/InterfaceSounds"
 import "./globals.css"
 import "./about.css"
 import "./education.css"
@@ -35,5 +36,5 @@ export const metadata = {
 }
 const init = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"system"}catch(e){document.documentElement.dataset.theme="system"}`
 export default function RootLayout({ children }) {
-  return (<html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${vibes.variable}`}><head><script dangerouslySetInnerHTML={{__html:init}} /></head><body>{children}</body></html>)
+  return (<html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${vibes.variable}`}><head><script dangerouslySetInnerHTML={{__html:init}} /></head><body>{children}<InterfaceSounds /></body></html>)
 }
