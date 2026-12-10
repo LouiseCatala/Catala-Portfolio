@@ -62,6 +62,7 @@ const steps = [
   },
   {
     selector: '.theme-control .theme-option[aria-label="Dark theme"]',
+    x: 115,
     y: 598,
     travelTime: 655,
     stopTime: 1060,
@@ -69,6 +70,7 @@ const steps = [
   },
   {
     selector: '.theme-control .theme-option[aria-label="Light theme"]',
+    x: 80,
     y: 598,
     travelTime: 475,
     stopTime: 300,
@@ -77,6 +79,7 @@ const steps = [
   },
   {
     selector: '.theme-control .theme-option[aria-label="System theme"]',
+    x: 46,
     y: 598,
     travelTime: 475,
     stopTime: 800,
