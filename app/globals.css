@@ -54,13 +54,21 @@ body:has(> .nav) > main{margin-left:var(--nav-width)}
 .terminal-input{width:100%;padding:8px 0 10px;border:0;border-radius:0;background:transparent;color:var(--text);font:700 var(--terminal-input-font-size) ui-monospace,Menlo,Consolas,"Courier New",monospace;letter-spacing:var(--terminal-input-letter-spacing);outline:none}
 .terminal-input{caret-color:transparent}
 .terminal-caret{position:absolute;left:0;top:50%;transform:translateY(-50%);font:700 var(--terminal-input-font-size)/1 ui-monospace,Menlo,Consolas,"Courier New",monospace;pointer-events:none;animation:terminal-caret-blink 1s steps(2,start) infinite}
+.terminal-thinking{position:absolute;z-index:2;left:clamp(24px,5vw,64px);top:0;display:grid;gap:32px;max-width:min(720px,calc(100% - 48px));color:var(--muted);font-family:var(--inter),system-ui,sans-serif}
+.terminal-user-bubble{justify-self:start;margin-left:14px;max-width:min(100%,560px);padding:8px 18px 10px;background:var(--surface2);color:var(--text);border-radius:0 0 18px 18px;font-size:clamp(16px,2vw,22px);line-height:1.35;overflow-wrap:anywhere}
+.terminal-thinking-row{display:flex;align-items:center;gap:20px;font-size:clamp(24px,3vw,36px);line-height:1.2}
+.terminal-thinking-dots{display:grid;grid-template-columns:repeat(2,13px);gap:7px;flex:none}
+.terminal-thinking-dots i{width:13px;height:13px;border-radius:50%;background:currentColor;animation:terminal-thinking-pulse 1.1s ease-in-out infinite alternate}
+.terminal-thinking-dots i:nth-child(2){animation-delay:.18s}.terminal-thinking-dots i:nth-child(3){animation-delay:.36s}.terminal-thinking-dots i:nth-child(4){animation-delay:.54s}
 .terminal-close{position:absolute;z-index:2;top:24px;right:28px;font-size:34px;line-height:1;color:var(--text);opacity:.7}
 .terminal-close:hover{opacity:1}
 body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .tour-controls,body[data-terminal-open="true"] .tour-announcement{display:none!important}
 @keyframes terminal-enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @keyframes terminal-caret-blink{50%{opacity:0}}
+@keyframes terminal-thinking-pulse{from{opacity:.42;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.terminal-overlay{animation:none}}
 @media(prefers-reduced-motion:reduce){.terminal-caret{animation:none}}
+@media(prefers-reduced-motion:reduce){.terminal-thinking-dots i{animation:none}}
 .hero{position:relative;min-height:100svh;padding:56px 0;display:grid;align-items:center;z-index:1}
 .hero-layout{position:relative;z-index:1;width:min(1200px,calc(100% - 80px));margin:0 auto;display:grid;grid-template-columns:minmax(320px,.82fr) minmax(0,1fr);align-items:center;gap:0}
 .marquee{position:absolute;top:54%;left:0;width:100%;overflow:hidden;white-space:nowrap;opacity:.10;pointer-events:none;transform:translateY(-50%)}

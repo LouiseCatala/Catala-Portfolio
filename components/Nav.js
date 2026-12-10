@@ -66,7 +66,9 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const [themeMode, setThemeMode] = useState("system")
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
+  const [isThinking, setIsThinking] = useState(false)
   const [terminalQuestion, setTerminalQuestion] = useState("")
+  const [submittedQuestion, setSubmittedQuestion] = useState("")
   const [revealMessages, setRevealMessages] = useState([])
   const [revealIndex, setRevealIndex] = useState(0)
   const [revealAnnouncement, setRevealAnnouncement] = useState("")
@@ -90,7 +92,9 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   useEffect(() => {
     if (!terminalOpen) return
     setInputVisible(false)
+    setIsThinking(false)
     setTerminalQuestion("")
+    setSubmittedQuestion("")
     setCaretLeft(0)
     setRevealMessages([])
     setRevealIndex(0)
@@ -178,16 +182,6 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       context.textBaseline = "middle"
       const fontSize = cellHeight * .75
       if (terminalPhaseRef.current === "thinking") {
-        if (now - last > 70) {
-          last = now
-          for (let k = 0; k < bits.length * .07; k++) { const i = Math.random() * bits.length | 0; bits[i] ^= 1 }
-        }
-        context.font = `${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
-        context.fillStyle = foreground
-        for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
-          const i = row * columns + column
-          context.fillText(String(bits[i]), column * cellWidth + cellWidth / 2, offsetY + row * cellHeight + cellHeight / 2)
-        }
         frame = requestAnimationFrame(draw)
         return
       }
@@ -269,9 +263,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const startPrivacyReveal = async event => {
     if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
     event.preventDefault()
+    const question = event.currentTarget.value.trim()
     const opening = ["hey there! before i answer your question...", "here's what your browser told us the moment you walked in"]
     terminalPhaseRef.current = "thinking"
-    setRevealAnnouncement("Thinking")
+    setSubmittedQuestion(question)
+    setIsThinking(true)
     setTerminalQuestion("")
     setInputVisible(false)
     let locationInfo = {}
@@ -283,6 +279,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       .finally(() => window.clearTimeout(timeout))
     const [info] = await Promise.all([locationPromise, new Promise(resolve => window.setTimeout(resolve, 1700))])
     locationInfo = info || {}
+    setIsThinking(false)
     terminalPhaseRef.current = "reveal"
     terminalMessageRef.current = opening[0]
     setRevealIndex(0)
@@ -314,6 +311,10 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         <h2 id="terminal-title" className="sr-only">Ask Anything</h2>
         <canvas className="terminal-canvas" ref={canvas} aria-hidden="true" />
         <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>{revealAnnouncement}</div>
+        {isThinking && <div className="terminal-thinking" role="status" aria-label="Thinking">
+          <div className="terminal-user-bubble">{submittedQuestion}</div>
+          <div className="terminal-thinking-row"><span className="terminal-thinking-dots" aria-hidden="true"><i /><i /><i /><i /></span><span>thinking...</span></div>
+        </div>}
         {inputVisible && <div className="terminal-input-wrap">
           <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px` }}>|</span>
           <input className="terminal-input" type="text" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" autoFocus value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onKeyDown={startPrivacyReveal} />
