@@ -77,7 +77,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const canvas = useRef(null)
   const themeModeRef = useRef("system")
   const terminalPhaseRef = useRef("intro")
-  const terminalMessageRef = useRef("Ask Anything")
+  const terminalMessageRef = useRef("Ask Anything....")
   const terminalMessageStartedAtRef = useRef(0)
 
   useEffect(() => {
@@ -103,7 +103,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setRevealIndex(0)
     setRevealAnnouncement("")
     terminalPhaseRef.current = "intro"
-    terminalMessageRef.current = "Ask Anything"
+    terminalMessageRef.current = "Ask Anything...."
     const onKeyDown = event => event.key === "Escape" && setTerminalOpen(false)
     document.body.style.overflow = "hidden"
     document.body.dataset.terminalOpen = "true"
@@ -134,7 +134,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     if (!terminalOpen || !canvas.current) return
     const surface = canvas.current
     const context = surface.getContext("2d")
-    const text = "Ask Anything"
+    const text = "Ask Anything...."
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false
 
@@ -336,7 +336,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       </div>
     </header>
       {terminalOpen && <div className="terminal-overlay" role="dialog" aria-modal="true" aria-labelledby="terminal-title">
-        <h2 id="terminal-title" className="sr-only">Ask Anything</h2>
+        <h2 id="terminal-title" className="sr-only">Ask Anything....</h2>
         <canvas className="terminal-canvas" ref={canvas} aria-hidden="true" />
         <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>{revealAnnouncement}</div>
         {isThinking && <div className="terminal-thinking" role="status" aria-live="polite">
