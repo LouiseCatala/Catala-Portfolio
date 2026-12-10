@@ -56,7 +56,7 @@ function getPrivacyRevealMessages(locationInfo) {
   if (timezone) messages.push(`your timezone is ${timezone.toLowerCase()}, and it's about ${localTime.toLowerCase()} there right now`)
   messages.push("surprised? i didn't have to ask permission for any of this")
   messages.push("your browser shares these details with every website you visit")
-  messages.push("about your question")
+  messages.push("about your question...")
   messages.push("we'll let you search that one yourself :)")
   return messages
 }
@@ -147,6 +147,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false
 
     const setup = () => {
+      const elapsed = start == null ? 0 : performance.now() - start
       const scale = window.devicePixelRatio || 1
       width = surface.clientWidth
       height = surface.clientHeight
@@ -177,7 +178,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       overlay.style.setProperty("--terminal-input-line-offset", `${fontSize * .75}px`)
       overlay.style.setProperty("--terminal-cell-width", `${cellWidth}px`)
       overlay.style.setProperty("--terminal-cell-height", `${cellHeight}px`)
-      start = performance.now()
+      start = performance.now() - elapsed
     }
 
     const draw = now => {
@@ -256,9 +257,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     setup()
     frame = requestAnimationFrame(draw)
     window.addEventListener("resize", setup)
+    window.visualViewport?.addEventListener("resize", setup)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", setup)
+      window.visualViewport?.removeEventListener("resize", setup)
     }
   }, [terminalOpen])
 
