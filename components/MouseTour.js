@@ -10,7 +10,7 @@ const steps = [
   { selector: '.links a[href="#experience"]', text: "See my work experience here." },
   { selector: '.links a[href="#certifications"]', text: "See my certificates here." },
   { selector: '.links a[href="#education"]', text: "Here’s my educational background." },
-  { selector: ".theme", text: "Switch between light and dark mode." },
+  { selector: ".theme-control", text: "Switch between light and dark mode." },
   { selector: ".hire", text: "Let’s work together. Reach me here!" },
   { selector: ".hero-copy h1", text: "That’s the end of the tour. Enjoy your stay!✌️" },
   { exit: true, text: "" },
@@ -75,7 +75,7 @@ export default function MouseTour() {
       const goal = isExit
         ? { x: window.innerWidth + 80, y: from.y }
         : rect
-        ? { x: rect.left + rect.width * .75, y: rect.bottom + 10 }
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
         : { x: window.innerWidth * .52, y: window.innerHeight * .4 }
       if (!isExit) {
         goal.x = Math.max(24, Math.min(goal.x, window.innerWidth - 28))
