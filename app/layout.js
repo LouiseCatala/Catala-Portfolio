@@ -33,7 +33,7 @@ export const metadata = {
     apple: "/favicon.png"
   }
 }
-const init = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`
+const init = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"system"}catch(e){document.documentElement.dataset.theme="system"}`
 export default function RootLayout({ children }) {
   return (<html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${vibes.variable}`}><head><script dangerouslySetInnerHTML={{__html:init}} /></head><body>{children}</body></html>)
 }

@@ -1,34 +1,213 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { nav } from "@/data/content"
-export default function Nav({ items = nav, brandHref = "#top", contactHref = "/contact", compact = false }) {
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const [dark, setDark] = useState(false)
-  useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark")
-    const f = () => setScrolled(window.scrollY > 20)
-    f(); window.addEventListener("scroll", f, { passive:true })
-    return () => window.removeEventListener("scroll", f)
-  }, [])
-  const toggle = () => {
-    const t = dark ? "light" : "dark"
-    document.documentElement.dataset.theme = t
-    try { localStorage.setItem("theme", t) } catch {}
-    setDark(!dark)
+
+function NavIcon({ label }) {
+  const value = label.toLowerCase()
+  let shape
+
+  if (value.includes("terminal")) {
+    shape = <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3m6 0h4" /></>
+  } else if (value.includes("work") || value.includes("web")) {
+    shape = <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></>
+  } else if (value.includes("skill")) {
+    shape = <><path d="m12 3 1.6 5.1L19 10l-5.4 1.8L12 17l-1.7-5.2L5 10l5.3-1.9L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></>
+  } else if (value.includes("about")) {
+    shape = <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-1.5a7 7 0 0 1 14 0V21H5Z" /></>
+  } else if (value.includes("experience")) {
+    shape = <><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h7" /></>
+  } else if (value.includes("cert")) {
+    shape = <><circle cx="12" cy="9" r="6" /><path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7" /><path d="m10 9 1.3 1.3L14.5 7" /></>
+  } else if (value.includes("education")) {
+    shape = <><path d="m2 9 10-5 10 5-10 5L2 9Z" /><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6" /></>
+  } else if (value.includes("cad")) {
+    shape = <><path d="M4 5.5 12 2l8 3.5v13L12 22l-8-3.5v-13Z" /><path d="m4.5 6 7.5 3.5L19.5 6M12 10v11" /></>
+  } else {
+    shape = <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h3v3H7zm7 0h3v3h-3zm-7 5h3v2H7zm7 0h3v2h-3zM10 10.5h4m-5.5 1.5v2m7-2v2" /></>
   }
+
+  return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
+}
+
+function ThemeIcon({ mode }) {
+  if (mode === "system") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5" /><path d="M8 21h8m-4-4v4" /></svg>
+  if (mode === "light") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z" /></svg>
+}
+
+function ContactIcon() {
+  return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+}
+
+export default function Nav({ items = nav, brandHref = "#top", contactHref = "/contact", compact = false }) {
+  const [scrolled, setScrolled] = useState(false)
+  const [themeMode, setThemeMode] = useState("system")
+  const [terminalOpen, setTerminalOpen] = useState(false)
+  const [inputVisible, setInputVisible] = useState(false)
+  const [terminalQuestion, setTerminalQuestion] = useState("")
+  const [caretLeft, setCaretLeft] = useState(0)
+  const canvas = useRef(null)
+  const themeModeRef = useRef("system")
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("theme")
+      if (["system", "light", "dark"].includes(saved)) { setThemeMode(saved); themeModeRef.current = saved }
+    } catch {}
+    const onScroll = () => setScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (!terminalOpen) return
+    setInputVisible(false)
+    setTerminalQuestion("")
+    setCaretLeft(0)
+    const onKeyDown = event => event.key === "Escape" && setTerminalOpen(false)
+    document.body.style.overflow = "hidden"
+    document.body.dataset.terminalOpen = "true"
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+      document.body.style.overflow = ""
+      delete document.body.dataset.terminalOpen
+    }
+  }, [terminalOpen])
+
+  useEffect(() => {
+    if (!terminalOpen || !canvas.current) return
+    const surface = canvas.current
+    const context = surface.getContext("2d")
+    const text = "Ask Anything"
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false
+
+    const setup = () => {
+      const scale = window.devicePixelRatio || 1
+      width = surface.clientWidth
+      height = surface.clientHeight
+      surface.width = width * scale
+      surface.height = height * scale
+      context.setTransform(scale, 0, 0, scale, 0, 0)
+      cellWidth = width < 700 ? Math.floor(width / 15) : Math.floor(width / 30)
+      cellHeight = cellWidth * 1.4
+      columns = Math.ceil(width / cellWidth)
+      rows = Math.ceil(height / cellHeight)
+      offsetY = (height - rows * cellHeight) / 2
+      bits = new Uint8Array(columns * rows)
+      delays = new Float32Array(columns * rows)
+      message = Array(columns * rows).fill(null)
+      for (let i = 0; i < bits.length; i++) { bits[i] = Math.random() < .5 ? 1 : 0; delays[i] = Math.random() }
+      const messageRow = 2
+      const messageColumn = 1
+      const messageLines = [text]
+      messageLines.forEach((line, row) => [...line].forEach((character, column) => { message[(messageRow + row) * columns + messageColumn + column] = character }))
+      const fontSize = cellHeight * .75
+      context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+      const characterWidth = context.measureText("A").width
+      const overlay = surface.parentElement
+      overlay.style.setProperty("--terminal-input-left", `${messageColumn * cellWidth + (cellWidth - characterWidth) / 2}px`)
+      overlay.style.setProperty("--terminal-input-top", `${offsetY + (messageRow + messageLines.length + .5) * cellHeight}px`)
+      overlay.style.setProperty("--terminal-input-font-size", `${fontSize}px`)
+      overlay.style.setProperty("--terminal-input-letter-spacing", `${cellWidth - characterWidth}px`)
+      overlay.style.setProperty("--terminal-input-width", `${(text.length - 1) * cellWidth + characterWidth}px`)
+      start = performance.now()
+    }
+
+    const draw = now => {
+      const time = reducedMotion ? 14 : (now - start) / 1000
+      const dark = themeModeRef.current === "dark" || (themeModeRef.current === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      const background = dark ? "#000" : "#fff"
+      const foreground = dark ? "#fff" : "#111"
+      if (!reducedMotion && time < 2.6 && now - last > 70) {
+        last = now
+        for (let k = 0; k < bits.length * .07; k++) { const i = Math.random() * bits.length | 0; bits[i] ^= 1 }
+      }
+      const reveal = Math.min(1, Math.max(0, (time - .8) / 1.8))
+      context.fillStyle = background
+      context.fillRect(0, 0, width, height)
+      context.textAlign = "center"
+      context.textBaseline = "middle"
+      const fontSize = cellHeight * .75
+      for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+        const i = row * columns + column
+        const x = column * cellWidth + cellWidth / 2
+        const y = offsetY + row * cellHeight + cellHeight / 2
+        if (message[i] !== null && reveal > delays[i] * .85) {
+          if (message[i] !== " ") { context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`; context.fillStyle = foreground; context.fillText(message[i], x, y) }
+        } else if (time < 2.6 + delays[i] * .4) {
+          context.font = `${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+          context.fillStyle = foreground
+          context.fillText(String(bits[i]), x, y)
+        } else if (time < 3.6 || (time >= 3.8 && time < 4) || (time >= 4 && time < 4 + delays[i] * .7)) {
+          context.font = `${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+          context.fillStyle = foreground
+          context.fillText("0", x, y)
+        } else if (time < 3.8) {
+          context.font = `${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
+          context.fillStyle = foreground
+          context.fillText("1", x, y)
+        }
+      }
+      if (!inputReady && time >= 4.8) { inputReady = true; setInputVisible(true) }
+      frame = requestAnimationFrame(draw)
+    }
+
+    setup()
+    frame = requestAnimationFrame(draw)
+    window.addEventListener("resize", setup)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("resize", setup)
+    }
+  }, [terminalOpen])
+
+  const chooseTheme = mode => {
+    themeModeRef.current = mode
+    document.documentElement.dataset.theme = mode
+    try { localStorage.setItem("theme", mode) } catch {}
+    setThemeMode(mode)
+  }
+
+  const updateCaret = input => {
+    const context = document.createElement("canvas").getContext("2d")
+    const style = getComputedStyle(input)
+    const prefix = input.value.slice(0, input.selectionStart)
+    context.font = style.font
+    setCaretLeft(Math.max(0, context.measureText(prefix).width + (parseFloat(style.letterSpacing) || 0) * Math.max(0, prefix.length - 1) - input.scrollLeft))
+  }
+
   return (
-    <header className={`nav ${scrolled ? "scrolled" : ""} ${open ? "open" : ""} ${compact ? "nav-compact" : ""}`}>
+    <>
+    <header className={`nav ${scrolled ? "scrolled" : ""} ${compact ? "nav-compact" : ""}`}>
       <div className="nav-row">
-        <a href={brandHref} className="brand"><span className="logo">O</span><span className="brand-name">LOUISE</span></a>
-        <nav className="links" aria-label="Primary">{items.map(([l,h]) => <a key={h} href={h}>{l}</a>)}</nav>
+        <a href={brandHref} className="brand" aria-label="Louise Catala home">
+          <span className="logo" aria-hidden="true">O</span><span className="brand-name">LOUISE</span>
+        </a>
+        <nav className="links" aria-label="Primary">
+          {items.map(([label, href]) => <a key={href} href={href}><NavIcon label={label} /><span className="nav-label">{label}</span></a>)}
+        </nav>
         <div className="nav-right">
-          <button className={`theme ${dark ? "is-dark" : ""}`} onClick={toggle} aria-label="Toggle theme"><span className="sun">☀</span><span className="moon">☾</span></button>
-          <a href={contactHref} className="btn outline hire">Hire Me</a>
-          <button className="burger" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}><i /><i /><i /></button>
+          <button type="button" className="sidebar-action terminal" onClick={() => setTerminalOpen(true)}><NavIcon label="Terminal" /><span>Terminal</span></button>
+          <div className="theme-control" role="group" aria-label="Color theme">
+            {["system", "light", "dark"].map(mode => <button key={mode} type="button" className={`theme-option ${themeMode === mode ? "is-selected" : ""}`} aria-label={`${mode[0].toUpperCase()}${mode.slice(1)} theme`} aria-pressed={themeMode === mode} title={`${mode[0].toUpperCase()}${mode.slice(1)}`} onClick={() => chooseTheme(mode)}><ThemeIcon mode={mode} /></button>)}
+          </div>
+          <div className="nav-divider" aria-hidden="true" />
+          <a href={contactHref} className="sidebar-action hire"><ContactIcon /><span>Hire Me</span></a>
         </div>
       </div>
-      <div className="mobile-links">{items.map(([l,h]) => <a key={h} href={h} onClick={()=>setOpen(false)}>{l}</a>)}<a href={contactHref} onClick={()=>setOpen(false)}>Hire Me</a></div>
     </header>
+      {terminalOpen && <div className="terminal-overlay" role="dialog" aria-modal="true" aria-labelledby="terminal-title">
+        <h2 id="terminal-title" className="sr-only">Ask Anything</h2>
+        <canvas className="terminal-canvas" ref={canvas} aria-hidden="true" />
+        {inputVisible && <div className="terminal-input-wrap">
+          <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px` }}>|</span>
+          <input className="terminal-input" type="text" aria-label="Type an inquiry" autoComplete="off" autoFocus value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} />
+        </div>}
+        <button type="button" className="terminal-close" aria-label="Close terminal overlay" autoFocus onClick={() => setTerminalOpen(false)}>×</button>
+      </div>}
+    </>
   )
 }

@@ -58,6 +58,7 @@ export default function MouseTour() {
       const dt = previous ? Math.min(now - previous, 50) : 0
       previous = now
       if (document.hidden) { frame = requestAnimationFrame(animate); return }
+      if (document.body.dataset.terminalOpen === "true") { frame = requestAnimationFrame(animate); return }
       if (index >= steps.length) { setRunning(false); return }
       const current = steps[index]
       const isExit = Boolean(current.exit)
