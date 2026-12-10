@@ -57,7 +57,7 @@ function getPrivacyRevealMessages(locationInfo) {
   messages.push("surprised? i didn't have to ask permission for any of this")
   messages.push("your browser shares these details with every website you visit")
   messages.push("about your question...")
-  messages.push("we'll let you search that one yourself :)")
+  messages.push("I'm not gonna waste token on that one hahahaha. search it yourself :)")
   return messages
 }
 
@@ -301,7 +301,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
     event.preventDefault()
     const question = event.currentTarget.value.trim()
-    const opening = ["hey there! before i answer your question...", "here's what your browser showed to me the moment you walked in"]
+    const opening = ["hey there! before i answer your question...", "here's what your browser already shared the moment you walked in"]
     terminalPhaseRef.current = "thinking"
     terminalMessageRef.current = opening[0]
     terminalMessageStartedAtRef.current = performance.now()
