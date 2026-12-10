@@ -66,7 +66,7 @@ body:has(> .nav) > main{margin-left:var(--nav-width)}
 .terminal-close{position:absolute;z-index:2;top:24px;right:28px;font-size:34px;line-height:1;color:var(--text);opacity:.7}
 .terminal-close:hover{opacity:1}
 body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .tour-controls,body[data-terminal-open="true"] .tour-announcement{display:none!important}
-@keyframes terminal-enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@keyframes terminal-enter{from{opacity:0}to{opacity:1}}
 @keyframes terminal-caret-blink{50%{opacity:0}}
 @keyframes terminal-thinking-pulse{from{opacity:.42;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.terminal-overlay{animation:none}}
