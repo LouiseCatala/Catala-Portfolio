@@ -64,6 +64,13 @@ body {
   overflow-x: hidden;
   transition: background .3s,color .3s;
 }
+.page-transition {
+  animation: page-enter .38s ease-out both;
+}
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 a {
   color: inherit;
   text-decoration: none;
@@ -114,7 +121,7 @@ main,.nav,.section {
   position: relative;
   z-index: 1;
 }
-body:has(> .nav) > main {
+body:has(.page-transition > .nav) .page-transition > main {
   margin-left: var(--nav-width);
 }
 .section {
@@ -1882,7 +1889,7 @@ body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .to
   :root {
     --nav-width: 0px;
   }
-  body:has(> .nav) > main {
+  body:has(.page-transition > .nav) .page-transition > main {
     margin-left: 0;
     padding-top: 64px;
   }

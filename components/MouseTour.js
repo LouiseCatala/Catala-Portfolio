@@ -11,7 +11,7 @@ const steps = [
     travelTime: 655,
     overshootTime: 1000,
     stopTime: 2300,
-    text: "Hey, I’m Louise. Welcome to my Website!",
+    text: "Hey, I’m Louise your website tour guide. Welcome to my Website!",
   },
   {
     selector: '.links a[href="#work"]',
