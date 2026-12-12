@@ -8,7 +8,7 @@ const steps = [
     selector: ".hero-copy h1", // greeting
     x: 1150,
     y: 570,
-    travelTime: 1035,
+    travelTime: 655,
     overshootTime: 1000,
     stopTime: 2300,
     text: "Hey, I’m Louise. Welcome to my Website!",
