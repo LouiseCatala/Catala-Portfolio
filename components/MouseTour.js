@@ -70,7 +70,7 @@ const steps = [
   {
     selector: '.theme-control .theme-option[aria-label="Light theme"]',
     center: true,
-    travelTime: 475,
+    travelTime: 275,
     stopTime: 300,
     keepBubbleOpen: true,
     text: "Switch between light and dark mode here.",
@@ -78,7 +78,7 @@ const steps = [
   {
     selector: '.theme-control .theme-option[aria-label="System theme"]',
     center: true,
-    travelTime: 475,
+    travelTime: 275,
     stopTime: 800,
     keepBubbleOpen: true,
     text: "Switch between light and dark mode here.",
