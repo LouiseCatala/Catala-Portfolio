@@ -142,6 +142,10 @@ export default function MouseTour() {
 
   useEffect(() => {
     if (!running || !eligible) return
+    const measureText = document.createElement("span")
+    const textStyle = getComputedStyle(text.current)
+    measureText.style.cssText = `position:fixed;left:-10000px;top:0;display:inline-block;visibility:hidden;white-space:pre;font:${textStyle.font};letter-spacing:${textStyle.letterSpacing};word-spacing:${textStyle.wordSpacing}`
+    document.body.appendChild(measureText)
     let frame, index = 0, elapsed = 0, previous = 0, typed = -1, announced = false, pointedTarget = null
     let from = { x: window.innerWidth + 40, y: window.innerHeight * .4 }
     let shown = { ...from }
@@ -227,15 +231,18 @@ export default function MouseTour() {
       if (count !== typed) {
         typed = count
         if (text.current) {
-          text.current.textContent = current.text.slice(0, count)
-          const range = document.createRange()
-          range.selectNodeContents(text.current)
+          const currentText = current.text.slice(0, count)
+          text.current.textContent = currentText
+          measureText.textContent = currentText
           const nameRange = document.createRange()
           nameRange.selectNodeContents(bubble.current.querySelector(".tour-name"))
           const nameWidth = nameRange.getBoundingClientRect().width
           const bubbleStyle = bubble.current && getComputedStyle(bubble.current)
           const padding = bubbleStyle ? parseFloat(bubbleStyle.paddingLeft) + parseFloat(bubbleStyle.paddingRight) : 0
-          bubble.current.style.width = `${Math.ceil(Math.max(nameWidth, range.getBoundingClientRect().width) + padding)}px`
+          const maxWidth = Math.min(520, window.innerWidth - 40)
+          const messageWidth = currentText ? measureText.getBoundingClientRect().width + 4 : 0
+          const desiredWidth = Math.ceil(Math.max(nameWidth, messageWidth) + padding)
+          bubble.current.style.width = `${Math.min(desiredWidth, maxWidth)}px`
         }
       }
       if (count === current.text.length && !announced) { announced = true; setAnnouncement(current.text) }
@@ -249,6 +256,7 @@ export default function MouseTour() {
       cancelAnimationFrame(frame)
       window.removeEventListener("keydown", onKey)
       pointedTarget?.classList.remove("tour-pointed")
+      measureText.remove()
     }
   }, [running, eligible, run])
 
