@@ -10,7 +10,7 @@ const steps = [
     y: 570,
     travelTime: 655,
     overshootTime: 1000,
-    stopTime: 2300,
+    stopTime: 2500,
     text: "Hey, I’m Louise your website tour guide. Welcome to my Website!",
   },
   {
