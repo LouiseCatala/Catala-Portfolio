@@ -185,9 +185,11 @@ export default function MouseTour() {
       const deltaY = goal.y - from.y
       const distance = Math.hypot(deltaX, deltaY)
       const curve = Math.sin(progress * Math.PI) * Math.min(60, distance * 0.12)
+      const bounceProgress = Math.min(1, Math.max(0, (elapsed - travelDuration) / 220))
+      const bounce = isExit ? 0 : Math.sin(bounceProgress * Math.PI) * 9
       shown = {
-        x: from.x + deltaX * travelProgress - (distance ? deltaY / distance : 0) * curve,
-        y: from.y + deltaY * travelProgress + (distance ? deltaX / distance : 0) * curve,
+        x: from.x + deltaX * travelProgress - (distance ? deltaY / distance : 0) * curve + (distance ? deltaX / distance : 0) * bounce,
+        y: from.y + deltaY * travelProgress + (distance ? deltaX / distance : 0) * curve + (distance ? deltaY / distance : 0) * bounce,
       }
       if (cursor.current) {
         cursor.current.style.transform = `translate3d(${shown.x}px, ${shown.y}px, 0)`
