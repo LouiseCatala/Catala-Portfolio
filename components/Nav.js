@@ -48,6 +48,9 @@ function ContactIcon() {
   return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
 }
 
+const revealLine = (text, displayTime) => ({ text, displayTime })
+const revealTypingInterval = 75
+
 function getPrivacyRevealMessages(locationInfo) {
   const agent = navigator.userAgent
   const platform = /Windows/i.test(agent) ? "Windows" : /Mac OS/i.test(agent) ? "macOS" : /Android/i.test(agent) ? "Android" : /iPhone|iPad|iPod/i.test(agent) ? "iOS" : /Linux/i.test(agent) ? "Linux" : "an unknown platform"
@@ -57,16 +60,16 @@ function getPrivacyRevealMessages(locationInfo) {
     if (timezone) localTime = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date())
   } catch {}
   const messages = [
-    locationInfo.ip ? `your public ip: ${locationInfo.ip}` : "your public ip is unavailable in this preview",
-    locationInfo.city && locationInfo.country ? `looks like you're browsing from around ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview",
+    revealLine(locationInfo.ip ? `your public ip: ${locationInfo.ip}` : "your public ip is unavailable in this preview", 2600),
+    revealLine(locationInfo.city && locationInfo.country ? `looks like you're browsing from around ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview", 3400),
   ]
-  if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(`your approximate coordinates: ${locationInfo.latitude}, ${locationInfo.longitude}`)
-  if (navigator.hardwareConcurrency) messages.push(`your ${platform} device has ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and about ${navigator.deviceMemory}gb of memory` : "; a memory estimate isn't available"}`)
-  if (timezone) messages.push(`your timezone is ${timezone.toLowerCase()}, and it's about ${localTime.toLowerCase()} there right now`)
-  messages.push("surprised? i didn't have to ask permission for any of this")
-  messages.push("your browser shares these details with every website you visit")
-  messages.push("about your question...")
-  messages.push("I'm not gonna waste token on that one hahahaha. search it yourself :)")
+  if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(revealLine(`your approximate coordinates: ${locationInfo.latitude}, ${locationInfo.longitude}`, 2800))
+  if (navigator.hardwareConcurrency) messages.push(revealLine(`your ${platform} device has ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and about ${navigator.deviceMemory}gb of memory` : "; a memory estimate isn't available"}`, 3600))
+  if (timezone) messages.push(revealLine(`your timezone is ${timezone.toLowerCase()}, and it's about ${localTime.toLowerCase()} there right now`, 3400))
+  messages.push(revealLine("surprised? i didn't have to ask permission for any of this", 3000))
+  messages.push(revealLine("your browser shares these details with every website you visit", 3400))
+  messages.push(revealLine("about your question...", 1800))
+  messages.push(revealLine("I'm not gonna waste token on that one hahahaha. search it yourself :)", 4000))
   return messages
 }
 
@@ -140,16 +143,17 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
 
   useEffect(() => {
     if (!terminalOpen || terminalPhaseRef.current !== "reveal" || !revealMessages.length) return
-    terminalMessageRef.current = revealMessages[revealIndex]
+    const currentMessage = revealMessages[revealIndex]
+    terminalMessageRef.current = currentMessage.text
     terminalMessageStartedAtRef.current = performance.now()
-    setRevealAnnouncement(revealMessages[revealIndex])
+    setRevealAnnouncement(currentMessage.text)
   }, [terminalOpen, revealMessages, revealIndex])
 
   useEffect(() => {
     if (!terminalOpen || revealIndex >= revealMessages.length - 1) return
-    const words = (revealMessages[revealIndex] || "").trim().split(/\s+/).filter(Boolean).length
-    const readingTime = Math.max(4000, 1200 + words * 300)
-    const timer = window.setTimeout(() => setRevealIndex(index => index + 1), readingTime)
+    const currentMessage = revealMessages[revealIndex]
+    const typingTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : currentMessage.text.length * revealTypingInterval
+    const timer = window.setTimeout(() => setRevealIndex(index => index + 1), typingTime + currentMessage.displayTime)
     return () => window.clearTimeout(timer)
   }, [terminalOpen, revealMessages, revealIndex])
 
@@ -216,6 +220,8 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         return
       }
       if (terminalPhaseRef.current === "reveal") {
+        const message = terminalMessageRef.current
+        const typedCharacters = reducedMotion ? message.length : Math.floor((now - terminalMessageStartedAtRef.current) / revealTypingInterval)
         const transition = reducedMotion ? 1 : Math.min(1, Math.max(0, (now - terminalMessageStartedAtRef.current) / 280))
         context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
         context.fillStyle = foreground
@@ -236,9 +242,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
           else line = nextLine
         }
         if (line) lines.push(line)
+        let characterIndex = 0
         lines.slice(0, Math.max(1, rows - 4)).forEach((messageLine, row) => {
           [...messageLine].forEach((character, column) => {
-            if (character !== " ") context.fillText(character, (column + 1) * cellWidth + cellWidth / 2, offsetY + (row + 2) * cellHeight + cellHeight / 2 - (1 - transition) * 8)
+            if (characterIndex < typedCharacters && character !== " ") context.fillText(character, (column + 1) * cellWidth + cellWidth / 2, offsetY + (row + 2) * cellHeight + cellHeight / 2 - (1 - transition) * 8)
+            characterIndex++
           })
         })
         context.globalAlpha = 1
@@ -332,9 +340,12 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     if (event.key !== "Enter" || !event.currentTarget.value.trim()) return
     event.preventDefault()
     const question = event.currentTarget.value.trim()
-    const opening = ["hey there! before i answer your question...", "here's what your browser already shared the moment you opened this site"]
+    const opening = [
+      revealLine("hey there! before i answer your question...", 2200),
+      revealLine("here's what your browser already shared the moment you opened this site", 3000),
+    ]
     terminalPhaseRef.current = "thinking"
-    terminalMessageRef.current = opening[0]
+    terminalMessageRef.current = opening[0].text
     terminalMessageStartedAtRef.current = performance.now()
     setSubmittedQuestion(question)
     setIsThinking(true)
@@ -351,9 +362,9 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     locationInfo = info || {}
     setIsThinking(false)
     terminalPhaseRef.current = "reveal"
-    terminalMessageRef.current = opening[0]
+    terminalMessageRef.current = opening[0].text
     setRevealIndex(0)
-    setRevealAnnouncement(opening[0])
+    setRevealAnnouncement(opening[0].text)
     setRevealMessages([...opening, ...getPrivacyRevealMessages(locationInfo)])
   }
 

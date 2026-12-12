@@ -9,6 +9,7 @@ const steps = [
     x: 1150,
     y: 570,
     travelTime: 1035,
+    overshootTime: 1000,
     stopTime: 2300,
     text: "Hey, I’m Louise. Welcome to my Website!",
   },
@@ -17,6 +18,7 @@ const steps = [
     x: 79,
     y: 117,
     travelTime: 1065,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "See what I’ve built here.",
   },
@@ -25,6 +27,7 @@ const steps = [
     x: 86,
     y: 164,
     travelTime: 400,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "Explore my technical skills.",
   },
@@ -33,6 +36,7 @@ const steps = [
     x: 81,
     y: 209,
     travelTime: 400,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "Get to know me a little better.",
   },
@@ -41,6 +45,7 @@ const steps = [
     x: 124,
     y: 253,
     travelTime: 400,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "See my work experience here.",
   },
@@ -49,6 +54,7 @@ const steps = [
     x: 150,
     y: 299,
     travelTime: 400,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "See my certificates here.",
   },
@@ -57,6 +63,7 @@ const steps = [
     x: 115,
     y: 345,
     travelTime: 400,
+    overshootTime: 1000,
     stopTime: 2100,
     text: "Here’s my educational background.",
   },
@@ -64,13 +71,15 @@ const steps = [
     selector: '.theme-control .theme-option[aria-label="Dark theme"]',
     center: true,
     travelTime: 655,
-    stopTime: 1040,
+    overshootTime: 1000,
+    stopTime: 800,
     text: "Switch between light and dark mode here.",
   },
   {
     selector: '.theme-control .theme-option[aria-label="Light theme"]',
     center: true,
     travelTime: 200,
+    overshootTime: 1000,
     stopTime: 200,
     keepBubbleOpen: true,
     text: "Switch between light and dark mode here.",
@@ -79,6 +88,7 @@ const steps = [
     selector: '.theme-control .theme-option[aria-label="System theme"]',
     center: true,
     travelTime: 200,
+    overshootTime: 1000,
     stopTime: 800,
     keepBubbleOpen: true,
     text: "Switch between light and dark mode here.",
@@ -88,6 +98,7 @@ const steps = [
     x: 190,
     y: 654,
     travelTime: 403,
+    overshootTime: 1000,
     stopTime: 2200,
     text: "Let’s work together. Reach me here!",
   },
@@ -96,6 +107,7 @@ const steps = [
     x: 774,
     y: 385,
     travelTime: 805,
+    overshootTime: 1000,
     stopTime: 2300,
     text: "That’s the end of the tour. Enjoy your stay!✌️",
   },
@@ -185,11 +197,17 @@ export default function MouseTour() {
       const deltaY = goal.y - from.y
       const distance = Math.hypot(deltaX, deltaY)
       const curve = Math.sin(progress * Math.PI) * Math.min(60, distance * 0.12)
-      const bounceProgress = Math.min(1, Math.max(0, (elapsed - travelDuration) / 220))
-      const bounce = isExit ? 0 : Math.sin(bounceProgress * Math.PI) * 9
+      const bounceProgress = Math.min(1, Math.max(0, (elapsed - travelDuration) / (current.overshootTime ?? 420)))
+      const bounce = isExit ? 0 : Math.sin(bounceProgress * Math.PI) * 4
+      const loopProgress = isExit ? 0 : (Math.max(0, elapsed - travelDuration) / 3000) % 1
+      const loopSide = loopProgress * 4
+      const loopWidth = 4
+      const loopHeight = 3
+      const loopX = loopSide < 1 ? loopSide * loopWidth : loopSide < 2 ? loopWidth : loopSide < 3 ? (3 - loopSide) * loopWidth : 0
+      const loopY = loopSide < 1 ? 0 : loopSide < 2 ? (loopSide - 1) * loopHeight : loopSide < 3 ? loopHeight : (4 - loopSide) * loopHeight
       shown = {
-        x: from.x + deltaX * travelProgress - (distance ? deltaY / distance : 0) * curve + (distance ? deltaX / distance : 0) * bounce,
-        y: from.y + deltaY * travelProgress + (distance ? deltaX / distance : 0) * curve + (distance ? deltaY / distance : 0) * bounce,
+        x: from.x + deltaX * travelProgress - (distance ? deltaY / distance : 0) * curve + (distance ? deltaX / distance : 0) * bounce + loopX,
+        y: from.y + deltaY * travelProgress + (distance ? deltaX / distance : 0) * curve + (distance ? deltaY / distance : 0) * bounce + loopY,
       }
       if (cursor.current) {
         cursor.current.style.transform = `translate3d(${shown.x}px, ${shown.y}px, 0)`
