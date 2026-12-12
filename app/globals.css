@@ -347,6 +347,22 @@ body:has(> .nav) > main {
   width: 18px;
   height: 18px;
 }
+.sound-toggle:hover,
+.sound-toggle.is-selected {
+  background: transparent;
+}
+.sound-toggle svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: transparent;
+  transform: translateX(15px);
+  transition: background .2s,color .2s;
+}
+.sound-toggle:hover svg,
+.sound-toggle.is-selected svg {
+  background: var(--surface2);
+}
 .sound-toggle .sound-wave {
   opacity: 0;
   transition: opacity .2s ease;
@@ -904,6 +920,23 @@ body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .to
 .stack-view-all:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.skills-heading-summary .stack-view-all,
+.certifications-heading .stack-view-all {
+  text-decoration: none;
+}
+.skills-heading-summary .stack-link-label,
+.certifications-heading .stack-link-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  border-radius: 2px;
+  transition: background .2s;
+}
+.skills-heading-summary .stack-view-all:hover .stack-link-label,
+.certifications-heading .stack-view-all:hover .stack-link-label,
+.skills-heading-summary .stack-view-all:focus-visible .stack-link-label,
+.certifications-heading .stack-view-all:focus-visible .stack-link-label {
+  background: var(--surface2);
 }
 .stack-page {
   max-width: 960px;
@@ -1813,7 +1846,8 @@ body[data-terminal-open="true"] .tour-cursor,body[data-terminal-open="true"] .to
     gap: 3px;
   }
   .sound-toggle {
-    flex: 0 0 23px;
+    margin-left: 8px;
+    flex: 0 0 auto;
   }
   .theme-option {
     width: 23px;

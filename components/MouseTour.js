@@ -128,7 +128,12 @@ export default function MouseTour() {
     const sync = () => {
       setEligible(media.matches)
       if (!media.matches) { setRunning(false); return }
-      setRunning(true)
+      let hasPlayed = false
+      try { hasPlayed = window.sessionStorage.getItem("portfolio-mouse-tour-played") === "true" } catch {}
+      if (!hasPlayed) {
+        try { window.sessionStorage.setItem("portfolio-mouse-tour-played", "true") } catch {}
+        setRunning(true)
+      }
     }
     sync()
     media.addEventListener("change", sync)
@@ -248,7 +253,11 @@ export default function MouseTour() {
   }, [running, eligible, run])
 
   if (!eligible) return null
-  const start = () => { setRun(value => value + 1); setRunning(true) }
+  const start = () => {
+    try { window.sessionStorage.setItem("portfolio-mouse-tour-played", "true") } catch {}
+    setRun(value => value + 1)
+    setRunning(true)
+  }
   return <>
     {running && <div className="tour-cursor" ref={cursor} aria-hidden="true">
       <svg className="tour-arrow" viewBox="0 0 32 32"><path className="tour-arrow-outline" d="M6 5L26 13L17.5 15.5L14 26Z" /><path className="tour-arrow-fill" d="M6 5L26 13L17.5 15.5L14 26Z" /></svg>
