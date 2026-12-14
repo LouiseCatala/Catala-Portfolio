@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import Nav from "@/components/Nav"
+import Navig from "@/components/Navig"
 import { projects } from "@/data/content"
 import { origin, pageMetadata } from "@/data/seo"
 
@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }) {
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-    <Nav items={[["WEB", "/work#web-developments"], ["CAD", "/work#cads"], ["Circuitry", "/work#circuitry"]]} brandHref="/" contactHref="/contact" />
+    <Navig items={[["WEB", "/work#web-developments"], ["CAD", "/work#cads"], ["Circuitry", "/work#circuitry"]]} brandHref="/" contactHref="/contact" />
     <main className="section work-page project-detail-page">
       <Link href={`/work#${project.slug}`} className="eyebrow ulink">← Back to projects</Link>
       <header className="project-detail-header">

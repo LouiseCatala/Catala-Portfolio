@@ -1,6 +1,6 @@
 import Link from "next/link"
 import SkillIcon from "@/components/SkillIcon"
-import { Curves } from "@/components/Extras"
+import Curves from "@/components/Curves"
 import { certifications } from "@/data/content"
 import { pageMetadata } from "@/data/seo"
 

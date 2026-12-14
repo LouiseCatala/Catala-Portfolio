@@ -1,5 +1,5 @@
 import Link from "next/link"
-import Nav from "@/components/Nav"
+import Navig from "@/components/Navig"
 import ProjectGallery from "@/components/ProjectGallery"
 import { projects } from "@/data/content"
 import { pageMetadata } from "@/data/seo"
@@ -19,7 +19,7 @@ export default function WorkPage() {
 
   return (
     <>
-    <Nav items={[["WEB", "#web-developments"], ["CAD", "#cads"], ["Circuits & Hardware", "#circuits-hardware"]]} brandHref="/" contactHref="/contact" />
+    <Navig items={[["WEB", "#web-developments"], ["CAD", "#cads"], ["Circuits & Hardware", "#circuits-hardware"]]} brandHref="/" contactHref="/contact" />
     <main className="section work-page">
       <Link href="/" className="eyebrow stack-view-all">← Back to Portfolio</Link>
       <section className="project-section" aria-labelledby="web-developments">

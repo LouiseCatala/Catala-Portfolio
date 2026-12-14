@@ -1,9 +1,14 @@
-import Nav from "@/components/Nav"
+import Navig from "@/components/Navig"
 import Hero from "@/components/Hero"
 import Work from "@/components/Work"
 import MouseTour from "@/components/MouseTour"
-import { Capabilities, About, Certifications, Education, Experience } from "@/components/Sections"
-import { Curves, Reveal } from "@/components/Extras"
+import Skills from "@/components/Skills"
+import About from "@/components/About"
+import Certifications from "@/components/Certifications"
+import Education from "@/components/Education"
+import Experience from "@/components/Experience"
+import Curves from "@/components/Curves"
+import Reveal from "@/components/Reveal"
 export default function Home() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -49,5 +54,5 @@ export default function Home() {
     ]
   }
 
-  return (<><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><Curves /><Nav /><main><Hero /><Work /><Capabilities /><About /><Experience /><Certifications /><Education /></main><Reveal /><MouseTour /></>)
+  return (<><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /><Curves /><Navig /><main><Hero /><Work /><Skills /><About /><Experience /><Certifications /><Education /></main><Reveal /><MouseTour /></>)
 }
