@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import { nav } from "@/data/content"
+import { prepareTypingSound, playTypingSound } from "@/lib/typingSound"
 
 function NavIcon({ label }) {
   const value = label.toLowerCase()
@@ -50,6 +51,8 @@ function ContactIcon() {
 
 const revealLine = (text, displayTime) => ({ text, displayTime })
 const revealTypingInterval = 75
+const thinkingDisplayTime = 3000
+const elaboratingDisplayTime = 2000
 
 function getPrivacyRevealMessages(locationInfo) {
   const agent = navigator.userAgent
@@ -65,10 +68,10 @@ function getPrivacyRevealMessages(locationInfo) {
   ]
   if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(revealLine(`your approximate coordinates: ${locationInfo.latitude}, ${locationInfo.longitude}`, 2800))
   if (navigator.hardwareConcurrency) messages.push(revealLine(`your ${platform} device has ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and about ${navigator.deviceMemory}gb of memory` : "; a memory estimate isn't available"}`, 3600))
-  if (timezone) messages.push(revealLine(`your timezone is ${timezone.toLowerCase()}, and it's about ${localTime.toLowerCase()} there right now`, 3400))
+  if (timezone) messages.push(revealLine(`And it's about ${localTime.toLowerCase()} there right now`, 3400))
   messages.push(revealLine("surprised? i didn't have to ask permission for any of this", 3000))
   messages.push(revealLine("your browser shares these details with every website you visit", 3400))
-  messages.push(revealLine("about your question...", 1800))
+  messages.push(revealLine("about your question...", 1900))
   messages.push(revealLine("I'm not gonna waste token on that one hahahaha. search it yourself :)", 4000))
   return messages
 }
@@ -81,6 +84,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [inputVisible, setInputVisible] = useState(false)
   const [isThinking, setIsThinking] = useState(false)
+  const [thinkingStage, setThinkingStage] = useState("thinking...")
   const [terminalQuestion, setTerminalQuestion] = useState("")
   const [submittedQuestion, setSubmittedQuestion] = useState("")
   const [revealMessages, setRevealMessages] = useState([])
@@ -114,6 +118,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     if (!terminalOpen) return
     setInputVisible(false)
     setIsThinking(false)
+    setThinkingStage("thinking...")
     setTerminalQuestion("")
     setSubmittedQuestion("")
     setCaretLeft(0)
@@ -163,7 +168,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     const context = surface.getContext("2d")
     const text = "Ask Anything...."
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false
+    let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false, soundedCount = 0, soundedMessage = ""
 
     const setup = () => {
       const elapsed = start == null ? 0 : performance.now() - start
@@ -222,6 +227,13 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       if (terminalPhaseRef.current === "reveal") {
         const message = terminalMessageRef.current
         const typedCharacters = reducedMotion ? message.length : Math.floor((now - terminalMessageStartedAtRef.current) / revealTypingInterval)
+        if (soundedMessage !== message) { soundedMessage = message; soundedCount = 0 }
+        const soundLimit = Math.min(typedCharacters, message.length)
+        if (soundLimit - soundedCount > 3) soundedCount = soundLimit - 1
+        while (soundedCount < soundLimit) {
+          if (message[soundedCount] !== " ") playTypingSound()
+          soundedCount++
+        }
         const transition = reducedMotion ? 1 : Math.min(1, Math.max(0, (now - terminalMessageStartedAtRef.current) / 280))
         context.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, "Courier New", monospace`
         context.fillStyle = foreground
@@ -302,6 +314,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
 
   const toggleSounds = () => {
     const enabled = !soundEnabled
+    if (enabled) prepareTypingSound()
     setSoundEnabled(enabled)
     document.documentElement.dataset.soundEnabled = String(enabled)
     try { localStorage.setItem("interface-sounds", String(enabled)) } catch {}
@@ -341,14 +354,15 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
     event.preventDefault()
     const question = event.currentTarget.value.trim()
     const opening = [
-      revealLine("hey there! before i answer your question...", 2200),
+      revealLine("Before i answer your question...", 2200),
       revealLine("here's what your browser already shared the moment you opened this site", 3000),
     ]
     terminalPhaseRef.current = "thinking"
     terminalMessageRef.current = opening[0].text
-    terminalMessageStartedAtRef.current = performance.now()
     setSubmittedQuestion(question)
     setIsThinking(true)
+    setThinkingStage("thinking...")
+    const elaboratingTimer = window.setTimeout(() => setThinkingStage("elaborating..."), thinkingDisplayTime)
     setTerminalQuestion("")
     setInputVisible(false)
     let locationInfo = {}
@@ -358,11 +372,13 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
       .then(response => response.ok ? response.json() : {})
       .catch(() => ({}))
       .finally(() => window.clearTimeout(timeout))
-    const [info] = await Promise.all([locationPromise, new Promise(resolve => window.setTimeout(resolve, 1700))])
+    const [info] = await Promise.all([locationPromise, new Promise(resolve => window.setTimeout(resolve, thinkingDisplayTime + elaboratingDisplayTime))])
+    window.clearTimeout(elaboratingTimer)
     locationInfo = info || {}
     setIsThinking(false)
-    terminalPhaseRef.current = "reveal"
     terminalMessageRef.current = opening[0].text
+    terminalMessageStartedAtRef.current = performance.now()
+    terminalPhaseRef.current = "reveal"
     setRevealIndex(0)
     setRevealAnnouncement(opening[0].text)
     setRevealMessages([...opening, ...getPrivacyRevealMessages(locationInfo)])
@@ -382,7 +398,7 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
           {items.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><NavIcon label={label} /><span className="nav-label">{label}</span></a>)}
         </nav>
         <div className="nav-right">
-          <button type="button" className="sidebar-action terminal" onClick={() => { setMenuOpen(false); setTerminalOpen(true) }}><NavIcon label="Terminal" /><span>Terminal</span></button>
+          <button type="button" className="sidebar-action terminal" onClick={() => { setMenuOpen(false); prepareTypingSound(); setTerminalOpen(true) }}><NavIcon label="Terminal" /><span>Terminal</span></button>
           <div className="nav-preferences">
             <div className="theme-control" role="group" aria-label="Color theme">
               {["system", "light", "dark"].map(mode => <button key={mode} type="button" className={`theme-option ${themeMode === mode ? "is-selected" : ""}`} aria-label={`${mode[0].toUpperCase()}${mode.slice(1)} theme`} aria-pressed={themeMode === mode} title={`${mode[0].toUpperCase()}${mode.slice(1)}`} onClick={() => chooseTheme(mode)}><ThemeIcon mode={mode} /></button>)}
@@ -400,11 +416,11 @@ export default function Nav({ items = nav, brandHref = "#top", contactHref = "/c
         <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>{revealAnnouncement}</div>
         {isThinking && <div className="terminal-thinking" role="status" aria-live="polite">
           <div className="terminal-thinking-question">{submittedQuestion}</div>
-          <div className="terminal-thinking-row"><span className="terminal-thinking-dots" aria-hidden="true"><i /><i /><i /><i /></span><span>thinking...</span></div>
+          <div className="terminal-thinking-row"><span className="terminal-thinking-dots" aria-hidden="true"><i /><i /><i /><i /></span><span>{thinkingStage}</span></div>
         </div>}
         {inputVisible && <div className="terminal-input-wrap">
           <span className="terminal-caret" aria-hidden="true" style={{ left: `${caretLeft}px`, top: `${caretTop}px` }}>|</span>
-          <textarea ref={terminalInput} className="terminal-input" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" rows={1} value={terminalQuestion} onChange={event => { setTerminalQuestion(event.target.value); updateCaret(event.currentTarget, true) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onScroll={event => updateCaret(event.currentTarget, false, false)} onKeyDown={event => { if (event.key !== "Enter" || event.shiftKey) return; if (!event.currentTarget.value.trim()) { event.preventDefault(); return } startPrivacyReveal(event) }} />
+          <textarea ref={terminalInput} className="terminal-input" aria-label="Type an inquiry and press Enter for the privacy reveal" autoComplete="off" spellCheck={false} rows={1} value={terminalQuestion} onChange={event => { if (event.target.value.length > terminalQuestion.length) playTypingSound(); setTerminalQuestion(event.target.value); updateCaret(event.currentTarget, true) }} onKeyUp={event => updateCaret(event.currentTarget)} onClick={event => updateCaret(event.currentTarget)} onScroll={event => updateCaret(event.currentTarget, false, false)} onKeyDown={event => { if (event.key !== "Enter" || event.shiftKey) return; if (!event.currentTarget.value.trim()) { event.preventDefault(); return } startPrivacyReveal(event) }} />
         </div>}
         <button type="button" className="terminal-close" aria-label="Close terminal overlay" autoFocus onClick={() => setTerminalOpen(false)}>×</button>
       </div>}
