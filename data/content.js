@@ -418,7 +418,7 @@ export const capabilities = [
   {
     n: "02",
     label: "Embedded Systems & Circuit Prototyping",
-    text: "Connecting microcontrollers, sensors, and hardware controls for grain moisture assessment and automated water refilling, with working knowledge of circuit design and soldering.",
+    text: "Connecting microcontrollers and sensors to web workflows, including ESP32-based grain-moisture assessment, with working knowledge of circuit design and soldering.",
     tags: ["ESP32", "Arduino", "Sensors", "Circuit Design", "KiCad", "Proteus", "Soldering", "Hardware Automation"]
   },
   {
@@ -434,7 +434,7 @@ export const capabilities = [
     tags: ["Customer Service", "Communication", "Appointment Scheduling", "Service Coordination", "Teamwork", "Delivery Support"]
   }
 ]
-export const about = {"stats": [["CV Projects", "4"], ["Degree", "BSCpE"], ["Based in", "Angeles City"]], "bio": "I’m Orland Louise Catala, a Computer Engineering student at Systems Plus College Foundation. I build web applications and embedded systems that address practical needs, from post-harvest coordination to accessible welfare kiosks and automated water refilling. Alongside my technical projects, I’ve worked as a freelance PC and laptop cleaner, Jollibee service crew member, and on-call truck porter. These experiences shaped my approach to reliable, hands-on work, customer service, and teamwork. I continue to develop my technical skills through practical projects and hands-on work.", "currently": [["Building", "Web & embedded systems"], ["Practicing", "Hands-on hardware care"], ["Focused on", "Practical projects & technical work"]], "traits": ["Computer Literacy", "Customer Service", "Communication", "Active Listening", "Leadership", "Planning", "Problem Solving", "Adaptability", "Consistency", "Ability to Work Independently or in a Team"]}
+export const about = {"stats": [["CV Projects", "4"], ["Degree", "BSCpE"], ["Based in", "Angeles City"]], "bio": "I’m Orland Louise Catala, a Computer Engineering student at Systems Plus College Foundation. I build web applications and embedded systems that address practical needs, from post-harvest coordination and grain-moisture sensing to accessible welfare kiosks. Alongside my technical projects, I’ve worked as a freelance PC and laptop cleaner, Jollibee service crew member, and on-call truck porter. These experiences shaped my approach to reliable, hands-on work, customer service, and teamwork. I continue to develop my technical skills through practical projects and hands-on work.", "currently": [["Building", "Web & embedded systems"], ["Practicing", "Hands-on hardware care"], ["Focused on", "Practical projects & technical work"]], "traits": ["Computer Literacy", "Customer Service", "Communication", "Active Listening", "Leadership", "Planning", "Problem Solving", "Adaptability", "Consistency", "Ability to Work Independently or in a Team"]}
 export const certifications = [
   { title: "Claude Code 101", issuer: "Anthropic", type: "Certificate of Completion", image: "/certificates/claude-code-101.png", file: "https://verify.skilljar.com/c/zbenymmamw2p" },
   { title: "Introduction to Cybersecurity", issuer: "Cisco", type: "Certificate of Course Completion", featured: true, file: "https://www.credly.com/badges/c0b514c4-818d-4358-80f9-031d4e683ec6/public_url" },
