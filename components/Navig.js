@@ -4,7 +4,7 @@ import { nav } from "@/data/content"
 import { prepareTypingSound } from "@/lib/typingSound"
 import TerminalPage from "@/components/TerminalPage"
 
-const THEME_WIPE_DURATION_MS = 650
+const THEME_WIPE_DURATION_MS = 550
 const THEME_WIPE_DIRECTION = "left-to-right"
 
 function NavIcon({ label }) {
