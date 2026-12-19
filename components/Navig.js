@@ -4,6 +4,9 @@ import { nav } from "@/data/content"
 import { prepareTypingSound } from "@/lib/typingSound"
 import TerminalPage from "@/components/TerminalPage"
 
+const THEME_WIPE_DURATION_MS = 650
+const THEME_WIPE_DIRECTION = "left-to-right"
+
 function NavIcon({ label }) {
   const value = label.toLowerCase()
   let shape
@@ -81,10 +84,25 @@ export default function Navig({ items = nav, brandHref = "#top", contactHref = "
   }, [menuOpen])
 
   const chooseTheme = mode => {
-    themeModeRef.current = mode
-    document.documentElement.dataset.theme = mode
-    try { localStorage.setItem("theme", mode) } catch {}
-    setThemeMode(mode)
+    if (mode === themeMode) return
+    const root = document.documentElement
+    const changeTheme = () => {
+      themeModeRef.current = mode
+      root.dataset.theme = mode
+      try { localStorage.setItem("theme", mode) } catch {}
+      setThemeMode(mode)
+    }
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      changeTheme()
+      return
+    }
+    root.classList.add("theme-wiping")
+    const transition = document.startViewTransition(changeTheme)
+    transition.ready.then(() => {
+      const from = THEME_WIPE_DIRECTION === "right-to-left" ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)"
+      root.animate({ clipPath: [from, "inset(0 0 0 0)"] }, { duration: THEME_WIPE_DURATION_MS, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" })
+    }).catch(() => {})
+    transition.finished.finally(() => root.classList.remove("theme-wiping"))
   }
 
   const toggleSounds = () => {

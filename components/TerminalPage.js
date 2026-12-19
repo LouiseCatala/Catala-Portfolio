@@ -92,6 +92,9 @@ export default function TerminalPage({ open, onClose, themeModeRef }) {
     const context = surface.getContext("2d")
     const text = "Ask Anything...."
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const mobileViewport = window.matchMedia("(max-width: 700px)")
+    let portrait = window.matchMedia("(orientation: portrait)").matches
+    let viewportWidth = window.innerWidth
     let width, height, cellWidth, cellHeight, offsetY, columns, rows, bits, delays, message, start, last = 0, frame, inputReady = false, soundedCount = 0, soundedMessage = ""
 
     const setup = () => {
@@ -99,6 +102,11 @@ export default function TerminalPage({ open, onClose, themeModeRef }) {
       const scale = window.devicePixelRatio || 1
       width = surface.clientWidth
       height = surface.clientHeight
+      viewportWidth = window.innerWidth
+      if (mobileViewport.matches) {
+        surface.style.width = `${width}px`
+        surface.style.height = `${height}px`
+      }
       surface.width = width * scale
       surface.height = height * scale
       context.setTransform(scale, 0, 0, scale, 0, 0)
@@ -221,8 +229,13 @@ export default function TerminalPage({ open, onClose, themeModeRef }) {
     setup()
     frame = requestAnimationFrame(draw)
     const onResize = () => {
-      const mobile = window.matchMedia("(max-width: 700px)").matches
-      if (mobile && Math.abs(surface.clientWidth - width) < 8) return
+      const nextPortrait = window.matchMedia("(orientation: portrait)").matches
+      if (mobileViewport.matches) {
+        if (nextPortrait === portrait && Math.abs(window.innerWidth - viewportWidth) < 8) return
+      }
+      portrait = nextPortrait
+      surface.style.width = ""
+      surface.style.height = ""
       if (surface.clientWidth === width && surface.clientHeight === height) return
       setup()
     }

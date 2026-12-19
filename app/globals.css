@@ -64,6 +64,13 @@ body {
   overflow-x: hidden;
   transition: background .3s,color .3s;
 }
+.theme-wiping * {
+  transition: none !important;
+}
+::view-transition-old(root),::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 .page-transition {
   animation: page-enter .38s ease-out both;
 }
