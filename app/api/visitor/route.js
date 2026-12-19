@@ -36,32 +36,37 @@ function describeBrowser(userAgent) {
 }
 
 function describeDevice(userAgent) {
-  if (/iPad|Tablet/i.test(userAgent)) return "Tablet"
-  if (/Mobi|Android|iPhone|iPod/i.test(userAgent)) return "Mobile"
-  return "Desktop"
+  if (/Android/i.test(userAgent)) return "Android"
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return "iOS"
+  if (/Windows/i.test(userAgent)) return "Windows"
+  if (/Macintosh|Mac OS X/i.test(userAgent)) return "macOS"
+  if (/Linux/i.test(userAgent)) return "Linux"
+  return "Unknown OS"
 }
 
 function formatDate(date) {
   try {
     const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Manila" }).formatToParts(date).map(part => [part.type, part.value]))
-    return `${parts.month} ${parts.day}, ${parts.year} ? ${parts.hour}:${parts.minute} ${parts.dayPeriod}`
+    return `${parts.month} ${parts.day}, ${parts.year} --- ${parts.hour}:${parts.minute} ${parts.dayPeriod}`
   } catch {
     return date.toISOString()
   }
 }
 
-function emailTemplate({ visitorTotal, pageUrl, dateTime, device, browser, source }) {
+function emailTemplate({ visitorTotal, pageUrl, dateTime, device, browser, pages, duration, resumeClicked }) {
   const details = [
-    ["&#9678;", "Page visited", pageUrl],
-    ["&#9633;", "Device", device],
+    ["&#9678;", "Landing page", pageUrl],
+    ["&#8594;", "Pages visited", pages],
+    ["&#9719;", "Session duration", duration],
+    ["&#10003;", "Download Resume clicked", resumeClicked ? "Yes" : "No"],
+    ["&#9633;", "Operating system", device],
     ["&#9673;", "Browser", browser],
-    ["&#8599;", "Traffic source", source],
     ["&#9719;", "Visit time", dateTime],
   ]
-  const rows = details.map(([icon, label, value]) => `<tr><td style="width:24px;padding:7px 0;color:#68717b;font-size:15px;vertical-align:top">${icon}</td><td style="padding:6px 0 8px 7px;vertical-align:top"><div style="color:#78818b;font-size:11px;line-height:1.3">${escapeHtml(label)}</div><div style="margin-top:2px;color:#202329;font-size:13px;line-height:1.4;word-break:break-word">${escapeHtml(value)}</div></td></tr>`).join("")
+  const rows = details.map(([icon, label, value]) => `<tr><td style="width:30px;padding:10px 0;color:#68717b;font-size:19px;vertical-align:top">${icon}</td><td style="padding:9px 0 11px 9px;vertical-align:top"><div style="color:#78818b;font-size:14px;line-height:1.3">${escapeHtml(label)}</div><div style="margin-top:2px;color:#202329;font-size:17px;line-height:1.4;word-break:break-word">${escapeHtml(value)}</div></td></tr>`).join("")
   const text = `You have a new visitor!\nSomeone just discovered your portfolio.\n\n${String(visitorTotal).padStart(2, "0")} total visitors\nNew session\n\n${details.map(([, label, value]) => `${label}: ${value}`).join("\n")}`
   return {
-    html: `<div style="margin:0;background:#f0f1f3;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#202329"><div style="max-width:620px;margin:0 auto;border:1px solid #e0e2e6;border-radius:9px;background:#fff;overflow:hidden"><div style="padding:10px;background:#171717;color:#fff"><table role="presentation" style="width:100%;border-collapse:collapse"><tr><td style="width:34px"><div style="width:27px;height:27px;border-radius:8px;background:#fff;color:#202329;text-align:center;line-height:27px;font-size:20px">&#9737;</div></td><td><div style="font-size:13px;font-weight:700;line-height:1.35">Portfolio Monitor</div><div style="color:#b7b7b7;font-size:10px;line-height:1.35">Automated visitor notification</div></td><td style="text-align:right"><span style="display:inline-block;padding:3px 7px;border-radius:20px;background:#063719;color:#19d765;font-size:10px;font-weight:700">LIVE</span></td></tr></table></div><div style="padding:13px 10px 10px"><h1 style="margin:0;color:#202329;font-size:17px;line-height:1.35">You have a new visitor!</h1><p style="margin:3px 0 10px;color:#747a82;font-size:11px;line-height:1.4">Someone just discovered your portfolio.</p><div style="padding:12px 10px;border-radius:10px;background:#effbf3"><div style="color:#146b36;font-size:11px;font-weight:700"><span style="color:#008c3d;font-size:14px">&#9745;</span>&nbsp; New visitor detected</div><div style="margin-top:5px;color:#176d37;font-size:20px;line-height:1.2">${escapeHtml(String(visitorTotal).padStart(2, "0"))}</div><div style="margin-top:4px;color:#32814e;font-size:10px">Total visitors &middot; new session</div></div><h2 style="margin:14px 0 9px;color:#33383e;font-size:12px;font-weight:600;letter-spacing:.3px">VISIT DETAILS</h2><div style="padding:8px 10px;border:1px solid #dfe2e7;border-radius:10px"><table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table></div><div style="margin-top:10px;padding:10px;border-radius:10px;background:#f1f2f4"><div style="color:#414b58;font-size:11px;font-weight:700">Portfolio activity</div><div style="margin-top:4px;color:#68717b;font-size:10px;line-height:1.4">Your portfolio is getting noticed. Keep building!</div></div><p style="margin:10px 0 0;color:#9aa1aa;text-align:center;font-size:9px;line-height:1.4">Automated notification from your Portfolio Visitor Monitoring System.</p></div></div></div>`,
+    html: `<div style="margin:0;background:#f0f1f3;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#202329"><div style="max-width:620px;margin:0 auto;border:1px solid #e0e2e6;border-radius:9px;background:#fff;overflow:hidden"><div style="padding:10px;background:#171717;color:#fff"><table role="presentation" style="width:100%;border-collapse:collapse"><tr><td style="width:34px"><div style="width:27px;height:27px;border-radius:8px;background:#fff;color:#202329;text-align:center;line-height:27px;font-size:23px">&#9737;</div></td><td><div style="font-size:18px;font-weight:700;line-height:1.35">Portfolio Monitor</div><div style="color:#b7b7b7;font-size:13px;line-height:1.35">Automated visitor notification</div></td><td style="text-align:right"><span style="display:inline-block;padding:3px 7px;border-radius:20px;background:#063719;color:#19d765;font-size:13px;font-weight:700">LIVE</span></td></tr></table></div><div style="padding:13px 10px 10px"><h1 style="margin:0;color:#202329;font-size:24px;line-height:1.35">You have a new visitor!</h1><p style="margin:3px 0 10px;color:#747a82;font-size:15px;line-height:1.4">Someone just discovered your portfolio.</p><div style="padding:12px 10px;border-radius:10px;background:#effbf3"><div style="color:#146b36;font-size:16px;font-weight:700"><span style="color:#008c3d;font-size:18px">&#9745;</span>&nbsp; New visitor detected</div><div style="margin-top:5px;color:#176d37;font-size:30px;line-height:1.2">${escapeHtml(String(visitorTotal).padStart(2, "0"))}</div><div style="margin-top:4px;color:#32814e;font-size:13px">Total visitors &middot; new session</div></div><h2 style="margin:14px 0 9px;color:#33383e;font-size:15px;font-weight:600;letter-spacing:.3px">VISIT DETAILS</h2><div style="padding:8px 10px;border:1px solid #dfe2e7;border-radius:10px"><table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table></div><div style="margin-top:10px;padding:10px;border-radius:10px;background:#f1f2f4"><div style="color:#414b58;font-size:15px;font-weight:700">Portfolio activity</div><div style="margin-top:4px;color:#68717b;font-size:13px;line-height:1.4">Your portfolio is getting noticed. Keep building!</div></div><p style="margin:10px 0 0;color:#9aa1aa;text-align:center;font-size:12px;line-height:1.4">Automated notification from your Portfolio Visitor Monitoring System.</p></div></div></div>`,
     text,
   }
 }
@@ -110,15 +115,15 @@ async function registerVisitor(sessionId, visit, now) {
     local visit = redis.call('GET', KEYS[1])
     if not visit then
       local total = redis.call('INCR', KEYS[3])
-      visit = cjson.encode({ total = total, page = ARGV[2], source = ARGV[3], device = ARGV[4], browser = ARGV[5], timestamp = ARGV[6] })
+      visit = cjson.encode({ total = total, page = ARGV[2], source = ARGV[3], device = ARGV[4], browser = ARGV[5], timestamp = ARGV[6], pages = ARGV[7], duration = ARGV[8], resumeClicked = ARGV[9] })
       redis.call('SET', KEYS[1], visit, 'EX', ARGV[1])
     end
     local emailStatus = redis.call('GET', KEYS[2])
     if emailStatus then return { visit, 0 } end
-    redis.call('SET', KEYS[2], ARGV[7], 'EX', ARGV[8], 'NX')
+    redis.call('SET', KEYS[2], ARGV[10], 'EX', ARGV[11], 'NX')
     return { visit, 1 }
   `
-  const result = await redisCommand(["EVAL", script, "3", sessionKey, mailKey, totalKey, String(sessionLifetimeSeconds), visit.page, visit.source, visit.device, visit.browser, now.toISOString(), lockToken, String(pendingLifetimeSeconds)])
+  const result = await redisCommand(["EVAL", script, "3", sessionKey, mailKey, totalKey, String(sessionLifetimeSeconds), visit.page, visit.source, visit.device, visit.browser, now.toISOString(), JSON.stringify(visit.pages), String(visit.durationSeconds), visit.resumeClicked ? "true" : "false", lockToken, String(pendingLifetimeSeconds)])
   if (!Array.isArray(result) || result.length !== 2) throw new Error("Visitor counter returned an invalid result")
   const visitData = typeof result[0] === "string" ? JSON.parse(result[0]) : result[0]
   return { visitData, shouldSend: Number(result[1]) === 1, mailKey, lockToken }
@@ -160,7 +165,10 @@ export async function POST(request) {
   const sessionId = typeof body?.sessionId === "string" ? body.sessionId : ""
   const page = typeof body?.page === "string" ? body.page : ""
   const rawSource = typeof body?.source === "string" ? body.source : ""
-  if (!sessionPattern.test(sessionId) || page.length > 300 || !page.startsWith("/") || page.startsWith("//") || page.includes("\\") || /[\r\n]/.test(page) || rawSource.length > 1000) {
+  const pages = body?.pages
+  const durationSeconds = body?.durationSeconds
+  const resumeClicked = body?.resumeClicked
+  if (!sessionPattern.test(sessionId) || page.length > 300 || !page.startsWith("/") || page.startsWith("//") || page.includes("\\") || /[\r\n]/.test(page) || rawSource.length > 1000 || !Array.isArray(pages) || pages.length > 20 || pages.some(value => typeof value !== "string" || value.length > 80 || /[\r\n]/.test(value)) || !Number.isInteger(durationSeconds) || durationSeconds < 0 || durationSeconds > 604800 || typeof resumeClicked !== "boolean") {
     return Response.json({ ok: false, error: "Invalid request." }, { status: 400 })
   }
 
@@ -183,6 +191,9 @@ export async function POST(request) {
       source: cleanSource(rawSource),
       device: describeDevice(userAgent),
       browser: describeBrowser(userAgent),
+      pages,
+      durationSeconds,
+      resumeClicked,
     }, now)
   } catch {
     return Response.json({ ok: false, error: "Visitor notification is temporarily unavailable." }, { status: 503 })
@@ -196,7 +207,9 @@ export async function POST(request) {
     dateTime: formatDate(new Date(visitData.timestamp)),
     device: visitData.device,
     browser: visitData.browser,
-    source: visitData.source,
+    pages: (JSON.parse(visitData.pages) || []).join(" \u2192 ") || "did not navigate to any page",
+    duration: `${Math.floor(Number(visitData.duration) / 60)} min ${Number(visitData.duration) % 60} sec`,
+    resumeClicked: visitData.resumeClicked === "true",
   }
   const email = emailTemplate(data)
 
