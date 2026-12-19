@@ -17,7 +17,7 @@ function getPrivacyRevealMessages(locationInfo) {
   } catch {}
   const messages = [
     revealLine(locationInfo.ip ? `your public ip: ${locationInfo.ip}` : "your public ip is unavailable in this preview", 2600),
-    revealLine(locationInfo.city && locationInfo.country ? `looks like you're browsing from around ${locationInfo.city}${locationInfo.region ? `, region ${locationInfo.region}` : ""}, ${locationInfo.country}` : "your approximate location is unavailable in this preview", 3400),
+    revealLine(locationInfo.city && locationInfo.country ? `looks like you're browsing from around ${locationInfo.city}, ${locationInfo.country}` : "your approximate location is unavailable in this preview", 3400),
   ]
   if (locationInfo.latitude != null && locationInfo.longitude != null) messages.push(revealLine(`your approximate coordinates: ${locationInfo.latitude}, ${locationInfo.longitude}`, 2800))
   if (navigator.hardwareConcurrency) messages.push(revealLine(`your ${platform} device has ${navigator.hardwareConcurrency} processor cores${navigator.deviceMemory ? ` and about ${navigator.deviceMemory}gb of memory` : "; a memory estimate isn't available"}`, 3600))
@@ -221,6 +221,8 @@ export default function TerminalPage({ open, onClose, themeModeRef }) {
     setup()
     frame = requestAnimationFrame(draw)
     const onResize = () => {
+      const mobile = window.matchMedia("(max-width: 700px)").matches
+      if (mobile && Math.abs(surface.clientWidth - width) < 8) return
       if (surface.clientWidth === width && surface.clientHeight === height) return
       setup()
     }

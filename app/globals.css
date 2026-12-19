@@ -491,7 +491,7 @@ body:has(.page-transition > .nav) .page-transition > main {
   animation-delay: .48s;
 }
 .terminal-close {
-  position: absolute;
+  position: fixed;
   z-index: 2;
   top: 24px;
   right: 28px;
