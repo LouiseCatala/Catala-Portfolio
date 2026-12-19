@@ -57,13 +57,13 @@ function emailTemplate({ visitorTotal, pageUrl, dateTime, device, browser, pages
   const faviconUrl = new URL("/favicon.png", pageUrl).toString()
   const emailIcon = name => `<img src="${escapeHtml(new URL(`/email-icons/${name}.png`, pageUrl).toString())}" width="24" height="24" alt="" style="display:block;width:24px;height:24px" />`
   const details = [
-    ["&#9678;", "Landing page", pageUrl],
+    [emailIcon("landing"), "Landing page", pageUrl],
     [emailIcon("pages"), "Pages visited", pages],
-    ["&#9719;", "Session duration", duration],
+    [emailIcon("duration"), "Session duration", duration],
     [emailIcon("download"), "Download your resume?", resumeClicked ? "1" : "0"],
-    ["&#9633;", "Operating system", device],
+    [emailIcon("operating"), "Operating system", device],
     [emailIcon("globe"), "Browser", browser],
-    ["&#9719;", "Visit time", dateTime],
+    [emailIcon("visit"), "Visit time", dateTime],
   ]
   const rows = details.map(([icon, label, value]) => `<tr><td style="width:34px;padding:10px 0;color:#68717b;font-size:24px;vertical-align:top">${icon}</td><td style="padding:9px 0 11px 9px;vertical-align:top"><div style="color:#78818b;font-size:14px;line-height:1.3">${escapeHtml(label)}</div><div style="margin-top:2px;color:#202329;font-size:17px;line-height:1.4;word-break:break-word">${escapeHtml(value)}</div></td></tr>`).join("")
   const text = `You have a new visitor!\nSomeone just discovered your portfolio.\n\n${String(visitorTotal).padStart(2, "0")} visits this year\nNew session\n\n${details.map(([, label, value]) => `${label}: ${value}`).join("\n")}`
