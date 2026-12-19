@@ -220,12 +220,14 @@ export default function TerminalPage({ open, onClose, themeModeRef }) {
 
     setup()
     frame = requestAnimationFrame(draw)
-    window.addEventListener("resize", setup)
-    window.visualViewport?.addEventListener("resize", setup)
+    const onResize = () => {
+      if (surface.clientWidth === width && surface.clientHeight === height) return
+      setup()
+    }
+    window.addEventListener("resize", onResize)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener("resize", setup)
-      window.visualViewport?.removeEventListener("resize", setup)
+      window.removeEventListener("resize", onResize)
     }
   }, [open])
 
