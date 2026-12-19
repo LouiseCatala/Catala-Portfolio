@@ -23,19 +23,13 @@ export default function WorkPage() {
     <main className="section work-page">
       <Link href="/" className="eyebrow stack-view-all">← Back to Portfolio</Link>
       <section className="project-section" aria-labelledby="web-developments">
-        <h1 id="web-developments" className="h2">Software &amp; Systems Development</h1>
-        <p className="muted">Explore my websites and applications, from frontend interfaces to backend services, databases, and IoT integrations.</p>
-        <ProjectGallery items={projects.filter(project => project.category === "web-iot")} />
+        <ProjectGallery id="web-developments" title="Software & Systems Development" description="Explore my websites and applications, from frontend interfaces to backend services, databases, and IoT integrations." headingLevel={1} items={projects.filter(project => project.category === "web-iot")} />
       </section>
       <section className="project-section" aria-labelledby="cads">
-        <h2 id="cads" className="h2">CADs</h2>
-        <p className="muted">Explore my AutoCAD projects, technical drawings, and design layouts.</p>
-        <ProjectGallery items={projects.filter(project => project.category === "autocad")} />
+        <ProjectGallery id="cads" title="CADs" description="Explore my AutoCAD projects, technical drawings, and design layouts." items={projects.filter(project => project.category === "autocad")} />
       </section>
       <section className="project-section" aria-labelledby="circuits-hardware">
-        <h2 id="circuits-hardware" className="h2">Circuits &amp; Hardware</h2>
-        <p className="muted">Explore my circuit designs, KiCad schematics, and PCB layouts.</p>
-        <ProjectGallery items={circuitProjects} />
+        <ProjectGallery id="circuits-hardware" title="Circuits & Hardware" description="Explore my circuit designs, KiCad schematics, and PCB layouts." items={circuitProjects} />
       </section>
     </main>
     </>

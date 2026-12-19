@@ -24,10 +24,37 @@ const projectOutcomes = {
 
 
 
-export default function ProjectGallery({ items }) {
+export default function ProjectGallery({ id, title, headingLevel = 2, items }) {
   const [selected, setSelected] = useState(null)
+  const [canScrollBack, setCanScrollBack] = useState(false)
+  const [canScrollForward, setCanScrollForward] = useState(false)
   const dialog = useRef(null)
   const trigger = useRef(null)
+  const gallery = useRef(null)
+
+  const updateScrollButtons = () => {
+    const track = gallery.current
+    if (!track) return
+    setCanScrollBack(track.scrollLeft > 2)
+    setCanScrollForward(track.scrollLeft + track.clientWidth < track.scrollWidth - 2)
+  }
+
+  const scrollGallery = direction => {
+    const track = gallery.current
+    if (!track) return
+    const card = track.querySelector(".project-preview")
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    track.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || track.clientWidth) + gap), behavior: "smooth" })
+  }
+
+  useEffect(() => {
+    const track = gallery.current
+    if (!track) return
+    updateScrollButtons()
+    const observer = new ResizeObserver(updateScrollButtons)
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [items])
 
   useEffect(() => {
     if (!selected) return
@@ -42,26 +69,30 @@ export default function ProjectGallery({ items }) {
     }
   }, [selected])
 
-  if (!items.length) {
-    return <p className="project-empty muted">Projects coming soon.</p>
-  }
+  const Heading = headingLevel === 1 ? "h1" : "h2"
 
   return (
     <>
-    <div className="grid3 project-grid">
+    <div className="project-gallery-heading">
+      <div><Heading id={id} className="h2">{title}</Heading></div>
+      {items.length > 0 && <div className="project-gallery-controls" role="group" aria-label={`${title} gallery controls`}>
+        <button type="button" aria-label={`Previous ${title} projects`} disabled={!canScrollBack} onClick={() => scrollGallery(-1)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+        <button type="button" aria-label={`Next ${title} projects`} disabled={!canScrollForward} onClick={() => scrollGallery(1)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+      </div>}
+    </div>
+    {!items.length ? <p className="project-empty muted">Projects coming soon.</p> : <div className="project-grid" ref={gallery} onScroll={updateScrollButtons} aria-label={`${title} projects`} tabIndex={0}>
       {items.map(project => (
         <article id={project.slug} key={project.slug} className="card project-preview">
           <img src={project.img} alt={`${project.name || project.title}: ${project.summary || project.desc}`} loading="lazy" />
-          <div><h3>{project.name || project.title.split(" – ")[0]}</h3><p className="project-subtitle muted">{project.subtitle || project.kind}</p></div>
+          <h3>{project.name || project.title.split(" – ")[0]}</h3>
           <p className="project-summary muted">{project.summary || project.desc}</p>
-          <div className="tags project-preview-tags">{project.stack.slice(0, 3).map(item => <span key={item}>{item}</span>)}{project.stack.length > 3 && <span>+{project.stack.length - 3} more</span>}</div>
+          <Link href={project.liveUrl || `/work/${project.slug}`} className="project-card-link" aria-label={`View project ${project.name || project.title}`}><span className="sr-only">View project</span></Link>
           <div className="project-actions">
             <button type="button" className="ulink" aria-haspopup="dialog" aria-label={`View details for ${project.name || project.title}`} onClick={event => { trigger.current = event.currentTarget; setSelected(project) }}>View details</button>
-            <Link href={project.liveUrl || `/work/${project.slug}`} className="ulink" aria-label={`View project ${project.name || project.title}`}>View project ↗</Link>
           </div>
         </article>
       ))}
-    </div>
+    </div>}
     {selected && <dialog className="project-dialog" ref={dialog} aria-labelledby={`details-${selected.slug}`} onCancel={() => setSelected(null)} onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null) }}>
       <div className="project-dialog-content">
         <div className="project-dialog-top"><p className="eyebrow muted">{selected.kind}</p><button type="button" className="project-dialog-close" aria-label="Close project details" onClick={() => setSelected(null)}>✕</button></div>
