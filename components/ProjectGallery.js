@@ -83,7 +83,9 @@ export default function ProjectGallery({ id, title, headingLevel = 2, items }) {
     {!items.length ? <p className="project-empty muted">Projects coming soon.</p> : <div className="project-grid" ref={gallery} onScroll={updateScrollButtons} aria-label={`${title} projects`} tabIndex={0}>
       {items.map(project => (
         <article id={project.slug} key={project.slug} className="card project-preview">
-          <img src={project.img} alt={`${project.name || project.title}: ${project.summary || project.desc}`} loading="lazy" />
+          <div className="project-preview-image">
+            <img src={project.img} alt={`${project.name || project.title}: ${project.summary || project.desc}`} loading="lazy" />
+          </div>
           <h3>{project.name || project.title.split(" – ")[0]}</h3>
           <p className="project-summary muted">{project.summary || project.desc}</p>
           <Link href={project.liveUrl || `/work/${project.slug}`} className="project-card-link" aria-label={`View project ${project.name || project.title}`}><span className="sr-only">View project</span></Link>
