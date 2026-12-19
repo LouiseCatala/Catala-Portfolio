@@ -37,7 +37,7 @@ export default function VisitorTracker() {
       if (!activity) {
         const sessionId = sessionStorage.getItem(sessionKey) || createSessionId()
         sessionStorage.setItem(sessionKey, sessionId)
-        activity = { sessionId, startedAt: Date.now(), landingPage: pathnameRef.current || "/", pages: [], resumeClicked: false, sent: false }
+        activity = { sessionId, startedAt: Date.now(), landingPage: pathnameRef.current || "/", pages: [pageName(pathnameRef.current || "/", window.location.hash)], resumeClicked: false, sent: false }
         sessionStorage.setItem(visitKey, JSON.stringify(activity))
       }
     } catch { return }

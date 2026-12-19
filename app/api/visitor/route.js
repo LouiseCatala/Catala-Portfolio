@@ -207,7 +207,7 @@ export async function POST(request) {
     dateTime: formatDate(new Date(visitData.timestamp)),
     device: visitData.device,
     browser: visitData.browser,
-    pages: (JSON.parse(visitData.pages) || []).join(" \u2192 ") || "did not navigate to any page",
+    pages: (JSON.parse(visitData.pages) || []).join(" - ") || (visitData.page === "/" ? "Home" : visitData.page),
     duration: `${Math.floor(Number(visitData.duration) / 60)} min ${Number(visitData.duration) % 60} sec`,
     resumeClicked: visitData.resumeClicked === "true",
   }
